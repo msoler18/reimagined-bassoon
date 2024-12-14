@@ -1,0 +1,34 @@
+{
+  "name": "en-stock-backend",
+  "version": "1.0.0",
+  "description": "Backend for en-stock",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "scrapper": "node scrapper/index.js",
+    "scrapperCat": "node scrapper/categoriesCreation.js",
+    "thumb": "node scripts/generateThumbnails.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.5",
+    "bcrypt": "^5.1.1",
+    "cheerio": "^1.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^6.9.16",
+    "pg": "^8.12.0",
+    "pg-hstore": "^2.3.4",
+    "puppeteer": "^23.1.1",
+    "sequelize": "^6.37.3",
+    "sequelize-cli": "^6.6.2",
+    "sharp": "^0.33.5",
+    "slugify": "^1.6.6"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  },
+  "author": "msoler18",
+  "license": "ISC"
+}

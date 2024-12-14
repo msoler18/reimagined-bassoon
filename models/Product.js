@@ -1,0 +1,52 @@
+const { Model, DataTypes } = require('sequelize');
+const sequelize = require('../config/database');
+
+class Product extends Model {}
+
+Product.init({
+  title: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    unique: true,
+  },
+  reference: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    unique: true,
+  },
+  description: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+  },
+  cleanUnitsPerPackage: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  cleanPackage: {
+    type: DataTypes.JSONB,
+    allowNull: true,
+  },
+  variations: {
+    type: DataTypes.JSONB,
+    allowNull: true,
+  },
+  warehouse: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  warehouseUrl: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  slug: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  }
+}, {
+  sequelize,
+  modelName: 'Product',
+  tableName: 'Products', 
+  freezeTableName: true,
+});
+
+module.exports = Product;
