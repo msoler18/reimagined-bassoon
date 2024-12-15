@@ -23,7 +23,18 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Middlewares
-app.use(cors());
+const corsOptions = {
+  origin: [
+    'http://localhost:2000',
+    'https://en-stock-frontend.s3.amazonaws.com', 
+  ],
+  methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true, 
+};
+
+app.use(cors(corsOptions));
+
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
@@ -36,7 +47,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminAuthRoutes);
 app.use('/api', categoryRoutes);
 app.use('/api/quotation', quotationRoutes);
-app.use('/api', imagesRouter); // Add images route here
+// app.use('/api', imagesRouter); // Add images route here
 
 // Server initialization
 app.listen(PORT, () => {
