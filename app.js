@@ -1,15 +1,22 @@
 require('dotenv').config({
   path: process.env.NODE_ENV === 'production' ? './.env.production' : './.env',
 });
+
 require('./models/associations');
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
+
+// Existing routes
 const productRoutes = require('./routes/products');
 const authRoutes = require('./routes/auth');
 const adminAuthRoutes = require('./routes/adminAuth');
 const categoryRoutes = require('./routes/category');
-const quotationRoutes = require('./routes/quotation'); // Nueva ruta de cotización
+const quotationRoutes = require('./routes/quotation');
+
+// New images route
+const imagesRouter = require('./routes/images');
+
 const sequelize = require('./config/database');
 
 const app = express();
@@ -20,14 +27,18 @@ app.use(cors());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-// Routes
+/**
+ * Note: The images route must be accessible from frontend as:
+ * GET /api/images?reference=<productReference>
+ */
 app.use('/api/products', productRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminAuthRoutes);
 app.use('/api', categoryRoutes);
 app.use('/api/quotation', quotationRoutes);
+app.use('/api', imagesRouter); // Add images route here
 
-// Server init
+// Server initialization
 app.listen(PORT, () => {
   console.log(`Server running on ${PORT}`);
 
@@ -37,6 +48,6 @@ app.listen(PORT, () => {
       console.log('Connected to dataBase');
     })
     .catch(err => {
-      console.error('Error triying to connect DB', err);
+      console.error('Error trying to connect DB', err);
     });
 });
