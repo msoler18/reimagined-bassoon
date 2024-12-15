@@ -15,7 +15,7 @@ const categoryRoutes = require('./routes/category');
 const quotationRoutes = require('./routes/quotation');
 
 // New images route
-const imagesRouter = require('./routes/images');
+// const imagesRouter = require('./routes/images');
 
 const sequelize = require('./config/database');
 
@@ -47,7 +47,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminAuthRoutes);
 app.use('/api', categoryRoutes);
 app.use('/api/quotation', quotationRoutes);
-// app.use('/api', imagesRouter); // Add images route here
+// app.use('/api', imagesRouter); 
 
 // Server initialization
 app.listen(PORT, () => {
