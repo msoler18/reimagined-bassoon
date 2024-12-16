@@ -141,7 +141,7 @@ async function scrapeProducts() {
 
             const downloadPromises = productData.imageUrls.map((url, index) => {
               const formatProductTitle = formatProductTitleToImage(productData.title);
-              const filename = path.join(imagesFolder, `${formatProductTitle}_ref_${productDataRaw.reference}_img_${index + 1}_of_${totalImages}.jpg`);
+              const filename = path.join(imagesFolder, `_ref_${productDataRaw.reference}_img_${index + 1}_of_${totalImages}.jpg`);
               return downloadImage(url, filename);
             });
 

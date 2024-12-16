@@ -1,4 +1,3 @@
-// backend/routes/images.js
 const express = require('express');
 const { getImagesByReference } = require('../services/imageService');
 
