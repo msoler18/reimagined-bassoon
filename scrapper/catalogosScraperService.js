@@ -160,6 +160,7 @@ async function scrapeProducts() {
                 cleanUnitsPerPackage: productData.cleanUnitsPerPackage,
                 cleanPackage: productData.cleanPackage,
                 variations: productData.variationsData,
+                image_count: totalImages,
                 warehouse: wareHouse,
                 warehouseUrl: productData.url
               }
