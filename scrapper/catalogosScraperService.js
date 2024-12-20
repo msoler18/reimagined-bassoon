@@ -8,11 +8,11 @@ const path = require('path');
 const parseDimensionsAndWeight = require('../utils/parseDimensions');
 const { formatProductTitleToImage } = require('../utils/stringUtils');
 
-const imagesFolder = path.join(__dirname, '../../frontend/src/assets/products');
-const categoryNumber = 30;
-const subcategoryNumber = 142;
-const catalogosScrapingUrl = "https://www.catalogospromocionales.com/Catalogo/Default.aspx?id=365&Page=1";
-const catalogId = 365; // ID para construir la URL si no está disponible el paginador
+const imagesFolder = path.join(__dirname, '../../products');
+const categoryNumber = 2;
+const subcategoryNumber = 2;
+const catalogosScrapingUrl = "https://www.catalogospromocionales.com/Catalogo/Default.aspx?id=430&Page=1";
+const catalogId = 430; 
 const wareHouse = 'Catalogos promocionales';
 
 function sanitizeUrl(url, baseUrl) {
@@ -152,9 +152,20 @@ async function scrapeProducts() {
               console.error(`Failed to download images for product ${productData.title}:`, error.message);
             }
 
-            const [product, created] = await Product.findOrCreate({
-              where: { title: productData.title },
-              defaults: {
+            let product;
+
+            const existingProduct = await Product.findOne({
+              where: { 
+                reference: productData.reference 
+              }
+            });
+
+            if (existingProduct) {
+              console.log(`Product ${productData.title} already exists. Skipping creation.`);
+              product = existingProduct; // Asignar el producto existente
+            } else {
+              product = await Product.create({
+                title: productData.title,
                 reference: productData.reference,
                 description: productData.description,
                 cleanUnitsPerPackage: productData.cleanUnitsPerPackage,
@@ -163,15 +174,11 @@ async function scrapeProducts() {
                 image_count: totalImages,
                 warehouse: wareHouse,
                 warehouseUrl: productData.url
-              }
-            });
-
-            if (created) {
+              });
               console.log(`Product ${productData.title} created.`);
-            } else {
-              console.log(`Product ${productData.title} already exists.`);
             }
 
+            // Procesar categorías y subcategorías
             const category = await Category.findByPk(categoryNumber);
             const subcategory = await Subcategory.findByPk(subcategoryNumber);
 

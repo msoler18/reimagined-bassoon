@@ -41,7 +41,12 @@ Product.init({
   slug: {
     type: DataTypes.STRING,
     allowNull: true,
-  }
+  },
+  image_count: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: 0,
+  },
 }, {
   sequelize,
   modelName: 'Product',

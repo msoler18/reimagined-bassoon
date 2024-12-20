@@ -19,18 +19,7 @@ const sequelize = require('./config/database');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middlewares
-const corsOptions = {
-  origin: [
-    'http://localhost:2000',
-    'https://en-stock-frontend.s3.amazonaws.com', 
-  ],
-  methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: true, 
-};
-
-app.use(cors(corsOptions));
+app.use(cors());
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
