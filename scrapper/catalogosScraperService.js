@@ -7,16 +7,20 @@ const fs = require('fs');
 const path = require('path');
 const parseDimensionsAndWeight = require('../utils/parseDimensions');
 const { formatProductTitleToImage } = require('../utils/stringUtils');
+const { transformTitleWithCategory } = require('../utils/transformTitle');
 
 const imagesFolder = path.join(__dirname, '../../products');
-const categoryNumber = 2;
-const subcategoryNumber = 2;
-const catalogosScrapingUrl = "https://www.catalogospromocionales.com/Catalogo/Default.aspx?id=430&Page=1";
-const catalogId = 430; 
+const mainCategoryName = "variedades"
+const categoryNumber = 1;
+const subcategoryNumber = 1;
+const catalogosScrapingUrl = "https://www.catalogospromocionales.com/Catalogo/Default.aspx?id=252&Page=1";
+const catalogId = '252'; 
+const hasCatalogId = true;
 const wareHouse = 'Catalogos promocionales';
 
 function sanitizeUrl(url, baseUrl) {
   try {
+
     const sanitizedUrl = new URL(url, baseUrl).href;
     return sanitizedUrl;
   } catch (error) {
@@ -51,9 +55,15 @@ async function downloadImage(url, filename) {
 // Construir URL de la siguiente página utilizando catalogId y número de página
 function getNextPageUrl(baseUrl, pageNumber) {
   const url = new URL(baseUrl);
-  url.searchParams.set('id', catalogId);
-  url.searchParams.set('Page', pageNumber);
-  return url.href;
+  let newUrl;
+  if (hasCatalogId) {
+    url.searchParams.set('id', catalogId);
+    url.searchParams.set('Page', pageNumber);
+    newUrl = url.href;
+  } else {
+    newUrl = url
+  }
+  return newUrl;
 }
 
 async function scrapeProducts() {
@@ -130,8 +140,11 @@ async function scrapeProducts() {
             const cleanUnitsPerPackage = productDataRaw.unitsPerPackage.replace(/\D/g, '');
             const cleanPackage = parseDimensionsAndWeight(productDataRaw.package);
 
+            const transformedTitle = transformTitleWithCategory(productDataRaw.title, mainCategoryName);
+
             const productData = {
               ...productDataRaw,
+              title: transformedTitle,
               cleanUnitsPerPackage,
               cleanPackage,
               url: productLink
@@ -178,7 +191,7 @@ async function scrapeProducts() {
               console.log(`Product ${productData.title} created.`);
             }
 
-            // Procesar categorías y subcategorías
+            //Procesar categorías y subcategorías
             const category = await Category.findByPk(categoryNumber);
             const subcategory = await Subcategory.findByPk(subcategoryNumber);
 

@@ -77,8 +77,41 @@ const searchProducts = async (req, res) => {
   }
 };
 
+const getAllProducts = async (req, res) => {
+  const { page = 1, limit = 10, order = '' } = req.query;
+  try {
+    const offset = (page - 1) * limit;
+    const { count, rows } = await Product.findAndCountAll({
+      offset,
+      limit: parseInt(limit),
+      order: order ? [[order, 'ASC']] : [],
+      include: [
+        {
+          model: Category,
+          attributes: ['name', 'slug']
+        },
+        {
+          model: Subcategory,
+          attributes: ['name', 'slug']
+        }
+      ]
+    });
+    res.json({
+      products: rows,
+      totalPages: Math.ceil(count / limit),
+      currentPage: parseInt(page)
+    });
+  } catch (error) {
+    console.error('Error fetching all products:', error);
+    res.status(500).json({ message: 'Error fetching products' });
+  }
+};
+
+
+
 module.exports = { 
   getRandomProducts, 
   getProductBySlug,
-  searchProducts
+  searchProducts,
+  getAllProducts
 }; 
