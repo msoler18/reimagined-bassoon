@@ -24,7 +24,7 @@ const getRandomProducts = async (req, res) => {
     });
 
     if (isAuthenticated) {
-      products = products.map(decorateWithPrices);
+      products = products.map((p) => decorateWithPrices(p, true));
     }
 
     res.json(products);
@@ -49,7 +49,7 @@ const getProductBySlug = async (req, res) => {
     }
 
     if (isAuthenticated) {
-      product = decorateWithPrices(product);
+      product = decorateWithPrices(product, true);
     }
 
     res.json(product);
@@ -79,7 +79,7 @@ const searchProducts = async (req, res) => {
     }
 
     if (isAuthenticated) {
-      products = products.map(decorateWithPrices);
+      products = products.map((p) => decorateWithPrices(p, true));
     }
 
     res.json(products);
@@ -102,7 +102,9 @@ const getAllProducts = async (req, res) => {
       include: includeTaxonomy,
     });
 
-    const products = isAuthenticated ? rows.map(decorateWithPrices) : rows;
+    const products = isAuthenticated
+      ? rows.map((p) => decorateWithPrices(p, true))
+      : rows;
 
     res.json({
       products,
