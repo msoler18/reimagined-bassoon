@@ -1,19 +1,29 @@
-const { Op }           = require('sequelize');
-const sequelize         = require('../config/database');
-const Product           = require('../models/Product');
-const Category          = require('../models/Category');
-const Subcategory       = require('../models/Subcategory');
-const ProductCategory   = require('../models/ProductCategory');
+const { Op }            = require('sequelize');
+const sequelize          = require('../config/database');
+const Product            = require('../models/Product');
+const Category           = require('../models/Category');
+const Subcategory        = require('../models/Subcategory');
+const ProductCategory    = require('../models/ProductCategory');
 const ProductSubcategory = require('../models/ProductSubcategory');
 
-const decorateWithPrices = require('../utils/priceDecorator');
+const decorateWithPrices    = require('../utils/priceDecorator');
+const decorateWithInventory = require('../utils/inventoryDecorator');
 
 const includeTaxonomy = [
   { model: Category,    through: ProductCategory,    attributes: ['name', 'slug'] },
   { model: Subcategory, through: ProductSubcategory, attributes: ['name', 'slug'] },
 ];
 
+/* -------------------------------------------------- */
+const applyDecorators = (product, isAuthenticated) => {
+  // Inventario SIEMPRE
+  let p = decorateWithInventory(product);
+  // Precios solo si hay sesión
+  if (isAuthenticated) p = decorateWithPrices(p, true);
+  return p;
+};
 
+/* ------------- RANDOM PRODUCTS -------------------- */
 const getRandomProducts = async (req, res) => {
   try {
     const isAuthenticated = !!req.user;
@@ -23,10 +33,7 @@ const getRandomProducts = async (req, res) => {
       limit: 18,
     });
 
-    if (isAuthenticated) {
-      products = products.map((p) => decorateWithPrices(p, true));
-    }
-
+    products = products.map((p) => applyDecorators(p, isAuthenticated));
     res.json(products);
   } catch (err) {
     console.error('Error fetching random products:', err);
@@ -34,6 +41,7 @@ const getRandomProducts = async (req, res) => {
   }
 };
 
+/* ------------- PRODUCT BY SLUG -------------------- */
 const getProductBySlug = async (req, res) => {
   const { slug } = req.params;
   const isAuthenticated = !!req.user;
@@ -44,14 +52,9 @@ const getProductBySlug = async (req, res) => {
       include: includeTaxonomy,
     });
 
-    if (!product) {
-      return res.status(404).json({ message: 'Product not found' });
-    }
+    if (!product) return res.status(404).json({ message: 'Product not found' });
 
-    if (isAuthenticated) {
-      product = decorateWithPrices(product, true);
-    }
-
+    product = applyDecorators(product, isAuthenticated);
     res.json(product);
   } catch (err) {
     console.error('Error fetching product:', err);
@@ -59,6 +62,7 @@ const getProductBySlug = async (req, res) => {
   }
 };
 
+/* ------------- SEARCH PRODUCTS -------------------- */
 const searchProducts = async (req, res) => {
   const { query } = req.query;
   const isAuthenticated = !!req.user;
@@ -78,10 +82,7 @@ const searchProducts = async (req, res) => {
       return res.status(404).json({ message: 'No products found' });
     }
 
-    if (isAuthenticated) {
-      products = products.map((p) => decorateWithPrices(p, true));
-    }
-
+    products = products.map((p) => applyDecorators(p, isAuthenticated));
     res.json(products);
   } catch (err) {
     console.error('Error searching products:', err);
@@ -89,6 +90,7 @@ const searchProducts = async (req, res) => {
   }
 };
 
+/* ------------- ALL PRODUCTS (PAGINATED) ----------- */
 const getAllProducts = async (req, res) => {
   const { page = 1, limit = 10, order = '' } = req.query;
   const isAuthenticated = !!req.user;
@@ -102,9 +104,7 @@ const getAllProducts = async (req, res) => {
       include: includeTaxonomy,
     });
 
-    const products = isAuthenticated
-      ? rows.map((p) => decorateWithPrices(p, true))
-      : rows;
+    const products = rows.map((p) => applyDecorators(p, isAuthenticated));
 
     res.json({
       products,
