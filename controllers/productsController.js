@@ -1,9 +1,9 @@
-const { Op } = require('sequelize');
-const sequelize = require('../config/database');
-const Product = require('../models/Product');
-const Category = require('../models/Category');
-const Subcategory = require('../models/Subcategory');
-const ProductCategory = require('../models/ProductCategory');
+const { Op }           = require('sequelize');
+const sequelize         = require('../config/database');
+const Product           = require('../models/Product');
+const Category          = require('../models/Category');
+const Subcategory       = require('../models/Subcategory');
+const ProductCategory   = require('../models/ProductCategory');
 const ProductSubcategory = require('../models/ProductSubcategory');
 
 const decorateWithPrices = require('../utils/priceDecorator');
@@ -16,14 +16,18 @@ const includeTaxonomy = [
 
 const getRandomProducts = async (req, res) => {
   try {
-    const isAdmin = req.user?.role === 'admin';
+    const isAuthenticated = !!req.user;
 
-    const products = await Product.findAll({
+    let products = await Product.findAll({
       order: sequelize.literal('random()'),
       limit: 18,
     });
 
-    res.json(products.map((p) => decorateWithPrices(p, isAdmin)));
+    if (isAuthenticated) {
+      products = products.map(decorateWithPrices);
+    }
+
+    res.json(products);
   } catch (err) {
     console.error('Error fetching random products:', err);
     res.status(500).send('Error fetching products');
@@ -32,10 +36,10 @@ const getRandomProducts = async (req, res) => {
 
 const getProductBySlug = async (req, res) => {
   const { slug } = req.params;
-  const isAdmin  = req.user?.role === 'admin';
+  const isAuthenticated = !!req.user;
 
   try {
-    const product = await Product.findOne({
+    let product = await Product.findOne({
       where: { slug },
       include: includeTaxonomy,
     });
@@ -44,7 +48,11 @@ const getProductBySlug = async (req, res) => {
       return res.status(404).json({ message: 'Product not found' });
     }
 
-    res.json(decorateWithPrices(product, isAdmin));
+    if (isAuthenticated) {
+      product = decorateWithPrices(product);
+    }
+
+    res.json(product);
   } catch (err) {
     console.error('Error fetching product:', err);
     res.status(500).json({ message: 'Error fetching product' });
@@ -53,10 +61,10 @@ const getProductBySlug = async (req, res) => {
 
 const searchProducts = async (req, res) => {
   const { query } = req.query;
-  const isAdmin   = req.user?.role === 'admin';
+  const isAuthenticated = !!req.user;
 
   try {
-    const products = await Product.findAll({
+    let products = await Product.findAll({
       where: {
         [Op.or]: [
           { title:      { [Op.iLike]: `%${query}%` } },
@@ -70,7 +78,11 @@ const searchProducts = async (req, res) => {
       return res.status(404).json({ message: 'No products found' });
     }
 
-    res.json(products.map((p) => decorateWithPrices(p, isAdmin)));
+    if (isAuthenticated) {
+      products = products.map(decorateWithPrices);
+    }
+
+    res.json(products);
   } catch (err) {
     console.error('Error searching products:', err);
     res.status(500).json({ message: 'Error searching products' });
@@ -79,7 +91,7 @@ const searchProducts = async (req, res) => {
 
 const getAllProducts = async (req, res) => {
   const { page = 1, limit = 10, order = '' } = req.query;
-  const isAdmin = req.user?.role === 'admin';
+  const isAuthenticated = !!req.user;
 
   try {
     const offset = (page - 1) * limit;
@@ -90,8 +102,10 @@ const getAllProducts = async (req, res) => {
       include: includeTaxonomy,
     });
 
+    const products = isAuthenticated ? rows.map(decorateWithPrices) : rows;
+
     res.json({
-      products: rows.map((p) => decorateWithPrices(p, isAdmin)),
+      products,
       totalPages: Math.ceil(count / limit),
       currentPage: parseInt(page, 10),
     });

@@ -9,7 +9,7 @@ const { parseCOPString, formatCOP } = require('./priceHelpers');
 
 const MARKUP = parseFloat(process.env.PRICE_MARKUP_PERCENT || '0.20'); 
 
-const decorateWithPrices = (product, isAdmin = false) => {
+const decorateWithPrices = (product, isAuthenticated = false) => {
   if (!product || !product.price?.Precio) return product;
 
   const baseNumber = parseCOPString(product.price.Precio);
@@ -18,7 +18,7 @@ const decorateWithPrices = (product, isAdmin = false) => {
   const publicNumber = Math.round(baseNumber * (1 + MARKUP));
 
   product.setDataValue('publicPrice', formatCOP(publicNumber));
-  if (isAdmin) product.setDataValue('warehousePrice', formatCOP(baseNumber));
+  if (isAuthenticated) product.setDataValue('warehousePrice', formatCOP(baseNumber));
 
   return product;
 };
