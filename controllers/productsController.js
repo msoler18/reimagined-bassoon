@@ -8,6 +8,7 @@ const ProductSubcategory = require('../models/ProductSubcategory');
 
 const decorateWithPrices    = require('../utils/priceDecorator');
 const decorateWithInventory = require('../utils/inventoryDecorator');
+const decoratePromoOpcion    = require('../utils/promoOpcionDecorator');
 
 const includeTaxonomy = [
   { model: Category,    through: ProductCategory,    attributes: ['name', 'slug'] },
@@ -18,7 +19,7 @@ const includeTaxonomy = [
 const applyDecorators = (product, isAuthenticated) => {
   // Inventario SIEMPRE
   let p = decorateWithInventory(product);
-  // Precios solo si hay sesión
+  p = decoratePromoOpcion(p); 
   if (isAuthenticated) p = decorateWithPrices(p, true);
   return p;
 };
