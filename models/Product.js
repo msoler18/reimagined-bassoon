@@ -30,6 +30,16 @@ Product.init({
     type: DataTypes.JSONB,
     allowNull: true,
   },
+  price: {
+    type: DataTypes.JSONB,
+    allowNull: true,
+    defaultValue: null
+  },
+  priceUpdate: {
+    type: DataTypes.JSONB,
+    allowNull: true,
+    defaultValue: null
+  },
   warehouse: {
     type: DataTypes.STRING,
     allowNull: true,
