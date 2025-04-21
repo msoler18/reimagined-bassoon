@@ -66,25 +66,27 @@ const getProductBySlug = async (req, res) => {
 
 /* ------------- SEARCH PRODUCTS -------------------- */
 const searchProducts = async (req, res) => {
-  const { query } = req.query;
+  const { query, limit = 0 } = req.query;
   const isAuthenticated = !!req.user;
 
   try {
     let products = await Product.findAll({
       where: {
         [Op.or]: [
-          { title:      { [Op.iLike]: `%${query}%` } },
-          { reference:  { [Op.iLike]: `%${query}%` } },
-          { description:{ [Op.iLike]: `%${query}%` } },
+          { title:       { [Op.iLike]: `%${query}%` } },
+          { reference:   { [Op.iLike]: `%${query}%` } },
+          { description: { [Op.iLike]: `%${query}%` } },
         ],
       },
     });
 
-    if (!products.length) {
-      return res.status(404).json({ message: 'No products found' });
+    products = products.map((p) => applyDecorators(p, isAuthenticated));
+
+    const numericLimit = parseInt(limit, 10) || 0;
+    if (numericLimit > 0) {
+      products = products.slice(0, numericLimit);
     }
 
-    products = products.map((p) => applyDecorators(p, isAuthenticated));
     res.json(products);
   } catch (err) {
     console.error('Error searching products:', err);
