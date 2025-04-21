@@ -3,13 +3,12 @@ require('dotenv').config();
 
 const verifyToken = (req, res, next) => {
   let token = req.headers['authorization'];
-  console.log("Authorization header:", token); // Log para verificar
+  // console.log("Authorization header:", token);
 
   if (!token) {
     return res.status(403).json({ message: 'No token provided' });
   }
 
-  // Si el token tiene el prefijo "Bearer ", lo eliminamos
   if (token.startsWith('Bearer ')) {
     token = token.slice(7, token.length).trim();
   }
