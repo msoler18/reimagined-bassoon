@@ -9,6 +9,7 @@ const ProductSubcategory = require('../models/ProductSubcategory');
 const decorateWithPrices    = require('../utils/priceDecorator');
 const decorateWithInventory = require('../utils/inventoryDecorator');
 const decoratePromoOpcion    = require('../utils/promoOpcionDecorator');
+const { parseCOPString } = require('../utils/priceHelpers');
 
 const includeTaxonomy = [
   { model: Category,    through: ProductCategory,    attributes: ['name', 'slug'] },
@@ -93,27 +94,64 @@ const searchProducts = async (req, res) => {
 
 /* ------------- ALL PRODUCTS (PAGINATED) ----------- */
 const getAllProducts = async (req, res) => {
-  const { page = 1, limit = 10, order = '' } = req.query;
+  const {
+    page = 1,
+    limit = 10,
+    order = '',
+    priceMin,
+    priceMax,
+    variations,    // e.g. "Rojo,Azul"
+  } = req.query;
   const isAuthenticated = !!req.user;
 
   try {
-    const offset = (page - 1) * limit;
-    const { count, rows } = await Product.findAndCountAll({
-      offset,
-      limit: parseInt(limit, 10),
-      order: order ? [[order, 'ASC']] : [],
+    // 1) Recuperar todos los productos (incluye taxonomía y decoradores)
+    let rows = await Product.findAll({
       include: includeTaxonomy,
+      order: order ? [[order, 'ASC']] : []
     });
+    let products = rows.map((p) => applyDecorators(p, isAuthenticated));
 
-    const products = rows.map((p) => applyDecorators(p, isAuthenticated));
+    // 2) Filtrado por precio (si existen priceMin/priceMax)
+    if (priceMin != null || priceMax != null) {
+      const min = parseInt(priceMin, 10) || 0;
+      const max = parseInt(priceMax, 10) || Number.MAX_SAFE_INTEGER;
 
-    res.json({
-      products,
-      totalPages: Math.ceil(count / limit),
-      currentPage: parseInt(page, 10),
+      products = products.filter((p) => {
+        // parseCOPString extrae número de p.publicPrice o p.price.Precio
+        const num = parseCOPString(p.publicPrice || p.price?.Precio || '');
+        return num >= min && num <= max;
+      });
+    }
+
+    // 3) Filtrado por variaciones (si existe)
+    if (variations) {
+      const wanted = variations.split(',').map((v) => v.trim());
+      products = products.filter((p) => {
+        const keys = Array.isArray(p.variations)
+          ? Object.keys(p.variations[0] || {})   // si es array de objetos
+          : Object.keys(p.variations || {});
+        // al menos una variación solicitada debe existir en keys
+        return wanted.some((v) => keys.includes(v));
+      });
+    }
+
+    // 4) Paginación en memoria
+    const total = products.length;
+    const totalPages = Math.ceil(total / limit);
+    const currentPage = Math.max(parseInt(page, 10), 1);
+    const start = (currentPage - 1) * limit;
+    const end = start + parseInt(limit, 10);
+    const paginated = products.slice(start, end);
+
+    return res.json({
+      products: paginated,
+      totalPages,
+      currentPage,
+      totalCount: total
     });
   } catch (err) {
-    console.error('Error fetching all products:', err);
+    console.error('Error fetching all products with filters:', err);
     res.status(500).json({ message: 'Error fetching products' });
   }
 };
