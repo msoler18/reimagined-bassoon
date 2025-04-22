@@ -1,9 +1,13 @@
 const { Op } = require('sequelize');
-const Category = require('../models/Category');
-const Subcategory = require('../models/Subcategory');
-const Product = require('../models/Product');
-const ProductCategory = require('../models/ProductCategory');
+const Category           = require('../models/Category');
+const Subcategory        = require('../models/Subcategory');
+const Product            = require('../models/Product');
+const ProductCategory    = require('../models/ProductCategory');
 const ProductSubcategory = require('../models/ProductSubcategory');
+
+const decorateWithInventory = require('../utils/inventoryDecorator');
+const decoratePromoOpcion   = require('../utils/promoOpcionDecorator');
+const decorateWithPrices    = require('../utils/priceDecorator');
 
 const getCategoriesWithSubcategories = async (req, res) => {
   try {
@@ -11,7 +15,7 @@ const getCategoriesWithSubcategories = async (req, res) => {
       include: {
         model: Subcategory,
         as: 'subcategories',
-        order: [['name', 'ASC']]
+        order: [['name', 'ASC']],
       },
       order: [['name', 'ASC']],
     });
@@ -26,26 +30,27 @@ const getCategoriesWithSubcategories = async (req, res) => {
 const getPaginatedProductsBySlug = async (req, res) => {
   const { categorySlug, subcategorySlug } = req.params;
   const { page = 1, limit = 10 } = req.query;
+  const isAuthenticated = !!req.user;
 
   try {
-    // Obtener la categoría por slug
     const category = await Category.findOne({ where: { slug: categorySlug } });
-    if (!category) return res.status(404).json({ message: 'Category not found' });
+    if (!category) {
+      return res.status(404).json({ message: 'Category not found' });
+    }
 
     let subcategoryCondition = {};
     if (subcategorySlug) {
-      const subcategory = await Subcategory.findOne({ 
-        where: { slug: subcategorySlug, categoryId: category.id } 
+      const subcategory = await Subcategory.findOne({
+        where: { slug: subcategorySlug, categoryId: category.id },
       });
-      if (!subcategory) return res.status(404).json({ message: 'Subcategory not found' });
+      if (!subcategory) {
+        return res.status(404).json({ message: 'Subcategory not found' });
+      }
       subcategoryCondition = { id: subcategory.id };
     }
 
-    // Calcular el offset para la paginación
     const offset = (page - 1) * limit;
-
-    // Obtener productos con paginación
-    const products = await Product.findAndCountAll({
+    const { count, rows } = await Product.findAndCountAll({
       include: [
         {
           model: Category,
@@ -59,16 +64,28 @@ const getPaginatedProductsBySlug = async (req, res) => {
           required: !!subcategorySlug,
         },
       ],
-      limit: parseInt(limit),
+      limit: parseInt(limit, 10),
       offset,
-      distinct: true, // Evitar duplicados
+      distinct: true, 
     });
 
-    res.json({
-      products: products.rows,
-      total: products.count,
-      page: parseInt(page),
-      totalPages: Math.ceil(products.count / limit),
+    let products = rows.map((product) => {
+      let p = decorateWithInventory(product);
+      p = decoratePromoOpcion(p);
+      return p;
+    });
+
+    if (isAuthenticated) {
+      products = products.map((product) =>
+        decorateWithPrices(product, true)
+      );
+    }
+
+    return res.json({
+      products,
+      total: count,
+      page: parseInt(page, 10),
+      totalPages: Math.ceil(count / limit),
     });
   } catch (error) {
     console.error('Error fetching paginated products:', error);
@@ -76,4 +93,7 @@ const getPaginatedProductsBySlug = async (req, res) => {
   }
 };
 
-module.exports = { getCategoriesWithSubcategories, getPaginatedProductsBySlug };
+module.exports = {
+  getCategoriesWithSubcategories,
+  getPaginatedProductsBySlug,
+};
