@@ -9,7 +9,7 @@ const ProductSubcategory = require('../models/ProductSubcategory');
 const decorateWithPrices    = require('../utils/priceDecorator');
 const decorateWithInventory = require('../utils/inventoryDecorator');
 const decoratePromoOpcion    = require('../utils/promoOpcionDecorator');
-const { parseCOPString } = require('../utils/priceHelpers');
+const { parseCOPString, formatCOP } = require('../utils/priceHelpers');
 
 const includeTaxonomy = [
   { model: Category,    through: ProductCategory,    attributes: ['name', 'slug'] },
@@ -158,9 +158,52 @@ const getAllProducts = async (req, res) => {
   }
 };
 
+/**
+ * GET /products/:slug/estimate
+ * Query params: variation (string), quantity (number)
+ * Responde { min, max } con strings COP formateadas.
+ */
+const estimateProduct = async (req, res) => {
+  try {
+    const { slug } = req.params;
+    const { quantity = 1 } = req.query;
+
+    // 1) Traer solo el producto
+    const product = await Product.findOne({ where: { slug } });
+    if (!product) return res.status(404).json({ message: 'Product not found' });
+
+    // 2) Extraer el costo base (sin markup)
+    const cost = parseCOPString(product.price?.Precio || '0');
+
+    // 3) Parámetros de markup
+    const MARKUP = parseFloat(process.env.PRICE_MARKUP_PERCENT || '0.20');  // 20%
+    const EXTRA = 0.15;                                                    // 15%
+
+    // 4) Calcular unitarios con markup
+    const unitWithMarkup = cost * (1 + MARKUP);
+
+    // 5) Cantidad efectiva
+    const qty = Math.max(1, parseInt(quantity, 10));
+
+    // 6) Rango mínimo y máximo
+    const minTotal = unitWithMarkup * qty;
+    const maxTotal = unitWithMarkup * (1 + EXTRA) * qty;
+
+    // 7) Formatear e devolver
+    return res.json({
+      min: formatCOP(Math.round(minTotal)),
+      max: formatCOP(Math.round(maxTotal)),
+    });
+  } catch (err) {
+    console.error('Error estimating product:', err);
+    res.status(500).json({ message: 'Error estimating product' });
+  }
+};
+
 module.exports = {
   getRandomProducts,
   getProductBySlug,
   searchProducts,
   getAllProducts,
+  estimateProduct
 };
