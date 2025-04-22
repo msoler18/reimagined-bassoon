@@ -7,18 +7,12 @@ Quote.init({
   customer_id: {
     type: DataTypes.INTEGER,
     allowNull: false,
-    references: {
-      model: 'customers',
-      key: 'id',
-    },
+    references: { model: 'customers', key: 'id' },
   },
   admin_user_id: {
     type: DataTypes.INTEGER,
     allowNull: true,
-    references: {
-      model: 'admin_users',
-      key: 'id',
-    },
+    references: { model: 'admin_users', key: 'id' },
   },
   budget: DataTypes.STRING,
   note: DataTypes.TEXT,
@@ -31,6 +25,7 @@ Quote.init({
   modelName: 'Quote',
   tableName: 'quotes',
   timestamps: true,
+  underscored: true,     
 });
 
 module.exports = Quote;

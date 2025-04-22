@@ -14,6 +14,7 @@ QuoteItem.init({
   modelName: 'QuoteItem',
   tableName: 'quote_items',
   timestamps: true,
+  underscored: true,     
 });
 
 module.exports = QuoteItem;
