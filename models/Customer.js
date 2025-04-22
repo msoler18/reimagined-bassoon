@@ -25,6 +25,7 @@ Customer.init({
   modelName: 'Customer',
   tableName: 'customers',
   timestamps: true,
+  underscored: true,    
 });
 
 module.exports = Customer;
