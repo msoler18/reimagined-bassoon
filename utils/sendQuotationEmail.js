@@ -80,7 +80,22 @@ const sendQuotationEmail = async (customerData, cartItems) => {
     html,
   };
 
-  await sgMail.send(msg);
+  console.log('[sendQuotationEmail] Preparando para enviar correo. MSG:', {
+    to: msg.to, from: msg.from, subject: msg.subject
+  });
+
+  try {
+    const [response] = await sgMail.send(msg);
+    console.log('[sendQuotationEmail] Enviado. SendGrid status:', response.statusCode);
+    // opcionalmente inspecciona response.headers
+  } catch (err) {
+    console.error('[sendQuotationEmail] Error al enviar correo:', {
+      message: err.message,
+      response: err.response && err.response.body
+    });
+    throw err;  // para que el controlador lo capture y devuelva 500
+  }
+
 };
 
 module.exports = sendQuotationEmail;
