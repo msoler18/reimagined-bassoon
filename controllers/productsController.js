@@ -18,7 +18,6 @@ const includeTaxonomy = [
 
 /* -------------------------------------------------- */
 const applyDecorators = (product, isAuthenticated) => {
-  // Inventario SIEMPRE
   let p = decorateWithInventory(product);
   p = decoratePromoOpcion(p); 
   if (isAuthenticated) p = decorateWithPrices(p, true);
@@ -102,43 +101,43 @@ const getAllProducts = async (req, res) => {
     order = '',
     priceMin,
     priceMax,
-    variations,    // e.g. "Rojo,Azul"
+    variations,    
   } = req.query;
   const isAuthenticated = !!req.user;
 
   try {
-    // 1) Recuperar todos los productos (incluye taxonomía y decoradores)
+
     let rows = await Product.findAll({
       include: includeTaxonomy,
       order: order ? [[order, 'ASC']] : []
     });
     let products = rows.map((p) => applyDecorators(p, isAuthenticated));
 
-    // 2) Filtrado por precio (si existen priceMin/priceMax)
+    
     if (priceMin != null || priceMax != null) {
       const min = parseInt(priceMin, 10) || 0;
       const max = parseInt(priceMax, 10) || Number.MAX_SAFE_INTEGER;
 
       products = products.filter((p) => {
-        // parseCOPString extrae número de p.publicPrice o p.price.Precio
+        
         const num = parseCOPString(p.publicPrice || p.price?.Precio || '');
         return num >= min && num <= max;
       });
     }
 
-    // 3) Filtrado por variaciones (si existe)
+    
     if (variations) {
       const wanted = variations.split(',').map((v) => v.trim());
       products = products.filter((p) => {
         const keys = Array.isArray(p.variations)
-          ? Object.keys(p.variations[0] || {})   // si es array de objetos
+          ? Object.keys(p.variations[0] || {})   
           : Object.keys(p.variations || {});
-        // al menos una variación solicitada debe existir en keys
+        
         return wanted.some((v) => keys.includes(v));
       });
     }
 
-    // 4) Paginación en memoria
+    
     const total = products.length;
     const totalPages = Math.ceil(total / limit);
     const currentPage = Math.max(parseInt(page, 10), 1);
@@ -200,10 +199,27 @@ const estimateProduct = async (req, res) => {
   }
 };
 
+const getDealProducts = async (req, res) => {
+  try {
+    const isAuthenticated = !!req.user;
+    const rows = await Product.findAll({
+      where: { type: 'deal' },
+      include: includeTaxonomy,
+      order: [['id', 'ASC']],
+    });
+    const products = rows.map(p => applyDecorators(p, isAuthenticated));
+    return res.json(products);
+  } catch (err) {
+    console.error('Error fetching deal products:', err);
+    return res.status(500).json({ message: 'Error fetching deal products' });
+  }
+};
+
 module.exports = {
   getRandomProducts,
   getProductBySlug,
   searchProducts,
   getAllProducts,
-  estimateProduct
+  estimateProduct,
+  getDealProducts
 };
