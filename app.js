@@ -39,11 +39,10 @@ app.use('/api/admin', adminAuthRoutes);
 app.use('/api', categoryRoutes);
 app.use('/api/quotation', quotationRoutes);
 
-
 app.get('/sitemap.xml', async (req, res) => {
   try {
-    const categories = await Category.findAll({
-      attributes: ['slug', 'updatedAt'],
+    const categoriesConId = await Category.findAll({
+      attributes: ['id', 'slug', 'updatedAt'],
       order: [['updatedAt', 'DESC']],
     });
 
@@ -68,43 +67,33 @@ app.get('/sitemap.xml', async (req, res) => {
     xml += `    <priority>1.0</priority>\n`;
     xml += `  </url>\n\n`;
 
-    categories.forEach((cat) => {
+    categoriesConId.forEach(cat => {
       const lastmod = cat.updatedAt.toISOString().split('T')[0];
       xml += `  <url>\n`;
-      xml += `    <loc>${BASE_URL}/categoria/${cat.slug}</loc>\n`;
+      xml += `    <loc>${BASE_URL}/categorias/${cat.slug}</loc>\n`;
       xml += `    <lastmod>${lastmod}</lastmod>\n`;
       xml += `    <changefreq>weekly</changefreq>\n`;
       xml += `    <priority>0.8</priority>\n`;
       xml += `  </url>\n\n`;
     });
 
-    for (const subcat of subcategories) {
+    subcategories.forEach(subcat => {
       const lastmod = subcat.updatedAt.toISOString().split('T')[0];
-
-      const parentCat = categories.find((c) => c.id === subcat.categoryId);
-    }
-    const categoriesConId = await Category.findAll({
-      attributes: ['id', 'slug', 'updatedAt'],
-    });
-
-    subcategories.forEach((subcat) => {
-      const lastmod = subcat.updatedAt.toISOString().split('T')[0];
-      const parent = categoriesConId.find((c) => c.id === subcat.categoryId);
-      if (!parent) return; // Si por alguna razón no existe la categoría padre, saltamos
-
+      const parent = categoriesConId.find(c => c.id === subcat.categoryId);
+      if (!parent) return;
       const catSlug = parent.slug;
       xml += `  <url>\n`;
-      xml += `    <loc>${BASE_URL}/categoria/${catSlug}/${subcat.slug}</loc>\n`;
+      xml += `    <loc>${BASE_URL}/categorias/${catSlug}/${subcat.slug}</loc>\n`;
       xml += `    <lastmod>${lastmod}</lastmod>\n`;
       xml += `    <changefreq>weekly</changefreq>\n`;
       xml += `    <priority>0.7</priority>\n`;
       xml += `  </url>\n\n`;
     });
 
-    products.forEach((prod) => {
+    products.forEach(prod => {
       const lastmod = prod.updatedAt.toISOString().split('T')[0];
       xml += `  <url>\n`;
-      xml += `    <loc>${BASE_URL}/producto/${prod.slug}</loc>\n`;
+      xml += `    <loc>${BASE_URL}/productos/${prod.slug}</loc>\n`;
       xml += `    <lastmod>${lastmod}</lastmod>\n`;
       xml += `    <changefreq>monthly</changefreq>\n`;
       xml += `    <priority>0.6</priority>\n`;
@@ -115,9 +104,10 @@ app.get('/sitemap.xml', async (req, res) => {
 
     res.header('Content-Type', 'application/xml');
     return res.send(xml);
+
   } catch (error) {
-    console.error('Error generando sitemap:', error);
-    return res.status(500).send('Error interno al generar sitemap');
+    console.error('Generate sitemap error:', error);
+    return res.status(500).send('Internal error to generate sitemap');
   }
 });
 
