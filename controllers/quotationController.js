@@ -9,7 +9,7 @@ const sendQuotation = async (req, res) => {
 
     await sendQuotationEmail(customerData, cartItems);
 
-    res.status(201).json({ message: 'Cotización creada y enviada exitosamente', quoteId: quote.id });
+    res.status(201).json({ message: 'Cotización creada y enviada exitosamente' });
   } catch (error) {
     console.error('Error al procesar la cotización:', error);
     res.status(500).json({ message: 'Error en el servidor al procesar la cotización' });

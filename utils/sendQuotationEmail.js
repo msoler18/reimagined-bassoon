@@ -24,7 +24,7 @@ const sendQuotationEmail = async (customerData, cartItems) => {
       <td style="padding:8px;border:1px solid #ddd;">
         <a href="${process.env.SITE_URL}/productos/${item.slug}"
            style="text-decoration:none;color:#333;">
-          ${item.title}
+          ${item.title} - ${item.reference}
         </a>
       </td>
       <td style="padding:8px;border:1px solid #ddd;">
