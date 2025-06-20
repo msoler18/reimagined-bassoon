@@ -1,26 +1,68 @@
+// Crear este archivo en la raíz del backend: backend/test-email.js
 require('dotenv').config();
-const sgMail = require('@sendgrid/mail');
-
-sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+const { createTransporter, verifyTransporter } = require('./config/mailConfig');
 
 const testEmail = async () => {
-  const msg = {
-    to: 'cotizaciones@en-stock.com',
-    from: 'cotizaciones@en-stock.com',
-    subject: 'Test Email - Debug',
-    text: 'Este es un email de prueba',
-    html: '<h1>Test Email</h1><p>Si recibes esto, SendGrid funciona correctamente.</p>',
-  };
+  console.log('=== Prueba de configuración de email con iPage ===');
+  console.log('SMTP Host:', process.env.SMTP_HOST);
+  console.log('SMTP Port:', process.env.SMTP_PORT);
+  console.log('SMTP User:', process.env.SMTP_USER);
+  console.log('Email To:', process.env.EMAIL_TO);
+  console.log('================================================\n');
 
   try {
-    const [response] = await sgMail.send(msg);
-    console.log('Email enviado exitosamente');
-    console.log('Status:', response.statusCode);
-    console.log('Headers:', response.headers);
+    const transporter = createTransporter();
+    
+    console.log('Verificando conexión con servidor iPage...');
+    const isReady = await verifyTransporter(transporter);
+    
+    if (!isReady) {
+      console.error('No se pudo conectar al servidor SMTP de iPage');
+      console.error('Verifica tu contraseña y configuración');
+      return;
+    }
+
+    const mailOptions = {
+      from: `"Test En Stock" <${process.env.EMAIL_FROM}>`,
+      to: process.env.EMAIL_TO,
+      subject: 'Prueba de configuración - En Stock Promocionales',
+      html: `
+        <div style="font-family:Arial,sans-serif;padding:20px;">
+          <h2 style="color:#d32f2f;">✅ Configuración exitosa</h2>
+          <p>Este es un email de prueba desde el sistema En Stock Promocionales.</p>
+          <p><strong>Servidor:</strong> iPage (${process.env.SMTP_HOST})</p>
+          <p><strong>Puerto:</strong> ${process.env.SMTP_PORT}</p>
+          <p><strong>Fecha:</strong> ${new Date().toLocaleString('es-CO')}</p>
+          <hr>
+          <p style="color:#666;font-size:12px;">
+            Si recibes este email, la configuración SMTP está funcionando correctamente.
+          </p>
+        </div>
+      `,
+      text: 'Prueba de configuración exitosa - En Stock Promocionales'
+    };
+
+    console.log('Enviando email de prueba...');
+    const info = await transporter.sendMail(mailOptions);
+    
+    console.log('\n✅ Email enviado exitosamente!');
+    console.log('Message ID:', info.messageId);
+    console.log('Response:', info.response);
+    console.log('\nRevisa la bandeja de entrada de:', process.env.EMAIL_TO);
+
   } catch (error) {
-    console.error('Error:', error);
-    if (error.response) {
-      console.error('Response body:', error.response.body);
+    console.error('\n❌ Error:', error.message);
+    
+    if (error.code === 'EAUTH') {
+      console.error('\nError de autenticación. Posibles causas:');
+      console.error('1. Contraseña incorrecta');
+      console.error('2. El usuario no existe');
+      console.error('3. Necesitas usar la contraseña del email, no la del panel de iPage');
+    } else if (error.code === 'ECONNECTION') {
+      console.error('\nError de conexión. Verifica:');
+      console.error('1. El servidor SMTP (smtp.ipage.com)');
+      console.error('2. El puerto (587 o 465)');
+      console.error('3. Tu conexión a internet');
     }
   }
 };
