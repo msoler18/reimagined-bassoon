@@ -79,7 +79,7 @@ const sendQuotationEmail = async (customerData, cartItems) => {
 
   const mailOptions = {
     from: `"En Stock Promocionales" <${process.env.EMAIL_FROM || process.env.SMTP_USER}>`,
-    to: process.env.EMAIL_TO || 'cotizaciones@en-stock.com',
+    to: process.env.EMAIL_TO || 'smartcoti@en-stock.com',
     subject: 'Nueva solicitud de cotización',
     html: html,
     text: `Nueva cotización de ${name} (${company}). Presupuesto: ${formattedBudget}`,

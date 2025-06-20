@@ -81,7 +81,7 @@ const sendSmartCotiEmail = async (smartCotiData) => {
 
   const mailOptions = {
     from: `"En Stock - Smart Coti" <${process.env.EMAIL_FROM || process.env.SMTP_USER}>`,
-    to: process.env.EMAIL_TO || 'cotizaciones@en-stock.com',
+    to: process.env.EMAIL_TO || 'smartcoti@en-stock.com',
     subject: '🚀 Nueva Smart Coti - Cotización Rápida',
     html: html,
     text: `Nueva cotización rápida de ${name} (${company}). Cantidad: ${requiredQuantity} unidades. Precio máximo: ${formattedMaxPrice}`,
