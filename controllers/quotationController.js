@@ -3,6 +3,7 @@ const Quote = require('../models/Quote');
 const QuoteItem = require('../models/QuoteItem');
 const Product = require('../models/Product');
 const sendQuotationEmail = require('../utils/sendQuotationEmail');
+const sendSmartCotiEmail = require('../utils/sendSmartCotiEmail');
 
 const sendQuotation = async (req, res) => {
   const { customerData, cartItems } = req.body;
@@ -61,6 +62,20 @@ const sendQuotation = async (req, res) => {
   }
 };
 
+const sendSmartCoti = async (req, res) => {
+  const smartCotiData = req.body;
+
+  try {
+    await sendSmartCotiEmail(smartCotiData);
+
+    res.status(200).json({ message: 'Cotización rápida enviada exitosamente' });
+  } catch (error) {
+    console.error('Error al procesar Smart Coti:', error);
+    res.status(500).json({ message: 'Error en el servidor al procesar la cotización rápida' });
+  }
+};
+
 module.exports = {
   sendQuotation,
+  sendSmartCoti,
 };
