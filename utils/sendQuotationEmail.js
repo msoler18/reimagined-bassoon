@@ -1,4 +1,3 @@
-
 require('dotenv').config();
 const sgMail = require('@sendgrid/mail');
 
@@ -74,7 +73,7 @@ const sendQuotationEmail = async (customerData, cartItems) => {
   `;
 
   const msg = {
-    to: process.env.EMAIL_USER || 'cotizaciones@en-stock.com',
+    to: 'cotizaciones@en-stock.com',
     from: process.env.EMAIL_USER || 'cotizaciones@en-stock.com',
     subject: 'Nueva solicitud de cotización',
     html,
@@ -87,13 +86,12 @@ const sendQuotationEmail = async (customerData, cartItems) => {
   try {
     const [response] = await sgMail.send(msg);
     console.log('[sendQuotationEmail] Enviado. SendGrid status:', response.statusCode);
-    // opcionalmente inspecciona response.headers
   } catch (err) {
     console.error('[sendQuotationEmail] Error al enviar correo:', {
       message: err.message,
       response: err.response && err.response.body
     });
-    throw err;  // para que el controlador lo capture y devuelva 500
+    throw err;
   }
 
 };
