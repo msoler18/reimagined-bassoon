@@ -103,13 +103,11 @@ const getAllProducts = async (req, res) => {
       priceMin,
       priceMax,
       variations,
-      search,            // <-- nuevo parámetro
+      search,      
     } = req.query;
     const isAuthenticated = !!req.user;
 
-    // Si me llegó `search`, hago búsqueda y devuelvo TODO el conjunto filtrado
     if (search && search.trim().length > 0) {
-      // dividir en palabras y armar AND de ORs
       const terms = search.trim().split(/\s+/);
       const whereSearch = {
         [Op.and]: terms.map((word) => ({
@@ -136,14 +134,12 @@ const getAllProducts = async (req, res) => {
       });
     }
 
-    // Si no hay búsqueda, usar la lógica existente de paginación + filtros
     const rows = await Product.findAll({
       include: includeTaxonomy,
       order: order ? [[order, 'ASC']] : [],
     });
     let products = rows.map((p) => applyDecorators(p, isAuthenticated));
 
-    // filtro por rango de precio
     if (priceMin != null || priceMax != null) {
       const min = parseInt(priceMin, 10) || 0;
       const max = parseInt(priceMax, 10) || Number.MAX_SAFE_INTEGER;
@@ -153,7 +149,6 @@ const getAllProducts = async (req, res) => {
       });
     }
 
-    // filtro por variaciones
     if (variations) {
       const wanted = variations.split(',').map((v) => v.trim());
       products = products.filter((p) => {
@@ -164,7 +159,6 @@ const getAllProducts = async (req, res) => {
       });
     }
 
-    // paginación tradicional
     const total      = products.length;
     const totalPages = Math.ceil(total / limit);
     const currentPage= Math.max(parseInt(page, 10), 1);
@@ -194,28 +188,21 @@ const estimateProduct = async (req, res) => {
     const { slug } = req.params;
     const { quantity = 1 } = req.query;
 
-    // 1) Traer solo el producto
     const product = await Product.findOne({ where: { slug } });
     if (!product) return res.status(404).json({ message: 'Product not found' });
 
-    // 2) Extraer el costo base (sin markup)
     const cost = parseCOPString(product.price?.Precio || '0');
 
-    // 3) Parámetros de markup
     const MARKUP = parseFloat(process.env.PRICE_MARKUP_PERCENT || '0.20');  // 20%
     const EXTRA = 0.15;                                                    // 15%
 
-    // 4) Calcular unitarios con markup
     const unitWithMarkup = cost * (1 + MARKUP);
 
-    // 5) Cantidad efectiva
     const qty = Math.max(1, parseInt(quantity, 10));
 
-    // 6) Rango mínimo y máximo
     const minTotal = unitWithMarkup * qty;
     const maxTotal = unitWithMarkup * (1 + EXTRA) * qty;
 
-    // 7) Formatear e devolver
     return res.json({
       min: formatCOP(Math.round(minTotal)),
       max: formatCOP(Math.round(maxTotal)),
