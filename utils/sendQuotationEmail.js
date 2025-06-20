@@ -1,7 +1,5 @@
 require('dotenv').config();
-const sgMail = require('@sendgrid/mail');
-
-sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+const { createTransporter, verifyTransporter } = require('../config/mailConfig');
 
 const sendQuotationEmail = async (customerData, cartItems) => {
   const {
@@ -50,10 +48,10 @@ const sendQuotationEmail = async (customerData, cartItems) => {
       <p><strong>Teléfono:</strong> ${phone}</p>
       <p><strong>Email:</strong> ${email}</p>
       <p><strong>Empresa:</strong> ${company}</p>
-      <p><strong>NIT:</strong> ${nit}</p>
-      <p><strong>Dirección:</strong> ${address}</p>
+      <p><strong>NIT:</strong> ${nit || 'No especificado'}</p>
+      <p><strong>Dirección:</strong> ${address || 'No especificada'}</p>
       <p><strong>Presupuesto:</strong> ${formattedBudget}</p>
-      <p><strong>Nota:</strong> ${note}</p>
+      <p><strong>Nota:</strong> ${note || 'Sin notas adicionales'}</p>
 
       <h3>Productos Solicitados</h3>
       <table style="border-collapse:collapse;width:100%;margin-top:10px;">
@@ -72,28 +70,32 @@ const sendQuotationEmail = async (customerData, cartItems) => {
     </div>
   `;
 
-  const msg = {
-    to: 'cotizaciones@en-stock.com',
-    from: process.env.EMAIL_USER || 'cotizaciones@en-stock.com',
-    subject: 'Nueva solicitud de cotización',
-    html,
-  };
-
-  console.log('[sendQuotationEmail] Preparando para enviar correo. MSG:', {
-    to: msg.to, from: msg.from, subject: msg.subject
-  });
-
-  try {
-    const [response] = await sgMail.send(msg);
-    console.log('[sendQuotationEmail] Enviado. SendGrid status:', response.statusCode);
-  } catch (err) {
-    console.error('[sendQuotationEmail] Error al enviar correo:', {
-      message: err.message,
-      response: err.response && err.response.body
-    });
-    throw err;
+  const transporter = createTransporter();
+  
+  const isReady = await verifyTransporter(transporter);
+  if (!isReady) {
+    throw new Error('El servidor de correo no está disponible');
   }
 
+  const mailOptions = {
+    from: `"En Stock Promocionales" <${process.env.EMAIL_FROM || process.env.SMTP_USER}>`,
+    to: process.env.EMAIL_TO || 'cotizaciones@en-stock.com',
+    subject: 'Nueva solicitud de cotización',
+    html: html,
+    text: `Nueva cotización de ${name} (${company}). Presupuesto: ${formattedBudget}`,
+  };
+
+  console.log('[sendQuotationEmail] Enviando email a:', mailOptions.to);
+
+  try {
+    const info = await transporter.sendMail(mailOptions);
+    console.log('[sendQuotationEmail] Email enviado exitosamente:', info.messageId);
+    console.log('[sendQuotationEmail] Response:', info.response);
+    return info;
+  } catch (error) {
+    console.error('[sendQuotationEmail] Error al enviar correo:', error);
+    throw error;
+  }
 };
 
 module.exports = sendQuotationEmail;
