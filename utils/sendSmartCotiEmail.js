@@ -1,7 +1,5 @@
 require('dotenv').config();
-const sgMail = require('@sendgrid/mail');
-
-sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+const { createTransporter, verifyTransporter } = require('../config/mailConfig');
 
 const sendSmartCotiEmail = async (smartCotiData) => {
   const {
@@ -74,26 +72,31 @@ const sendSmartCotiEmail = async (smartCotiData) => {
     </div>
   `;
 
-  const msg = {
-    to: 'cotizaciones@en-stock.com', // Directo al email correcto
-    from: process.env.EMAIL_USER || 'cotizaciones@en-stock.com',
+  const transporter = createTransporter();
+  
+  const isReady = await verifyTransporter(transporter);
+  if (!isReady) {
+    throw new Error('El servidor de correo no está disponible');
+  }
+
+  const mailOptions = {
+    from: `"En Stock - Smart Coti" <${process.env.EMAIL_FROM || process.env.SMTP_USER}>`,
+    to: process.env.EMAIL_TO || 'cotizaciones@en-stock.com',
     subject: '🚀 Nueva Smart Coti - Cotización Rápida',
-    html,
+    html: html,
+    text: `Nueva cotización rápida de ${name} (${company}). Cantidad: ${requiredQuantity} unidades. Precio máximo: ${formattedMaxPrice}`,
   };
 
-  console.log('[sendSmartCotiEmail] Preparando para enviar correo. MSG:', {
-    to: msg.to, from: msg.from, subject: msg.subject
-  });
+  console.log('[sendSmartCotiEmail] Enviando email a:', mailOptions.to);
 
   try {
-    const [response] = await sgMail.send(msg);
-    console.log('[sendSmartCotiEmail] Enviado. SendGrid status:', response.statusCode);
-  } catch (err) {
-    console.error('[sendSmartCotiEmail] Error al enviar correo:', {
-      message: err.message,
-      response: err.response && err.response.body
-    });
-    throw err;
+    const info = await transporter.sendMail(mailOptions);
+    console.log('[sendSmartCotiEmail] Email enviado exitosamente:', info.messageId);
+    console.log('[sendSmartCotiEmail] Response:', info.response);
+    return info;
+  } catch (error) {
+    console.error('[sendSmartCotiEmail] Error al enviar correo:', error);
+    throw error;
   }
 };
 
