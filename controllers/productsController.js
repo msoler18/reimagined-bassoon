@@ -93,63 +93,90 @@ const searchProducts = async (req, res) => {
   }
 };
 
-/* ------------- ALL PRODUCTS (PAGINATED) ----------- */
+/* ------------- ALL PRODUCTS (PAGINATED O BÚSQUEDA) ----------- */
 const getAllProducts = async (req, res) => {
-  const {
-    page = 1,
-    limit = 10,
-    order = '',
-    priceMin,
-    priceMax,
-    variations,    
-  } = req.query;
-  const isAuthenticated = !!req.user;
-
   try {
+    const {
+      page = 1,
+      limit = 10,
+      order = '',
+      priceMin,
+      priceMax,
+      variations,
+      search,            // <-- nuevo parámetro
+    } = req.query;
+    const isAuthenticated = !!req.user;
 
-    let rows = await Product.findAll({
+    // Si me llegó `search`, hago búsqueda y devuelvo TODO el conjunto filtrado
+    if (search && search.trim().length > 0) {
+      // dividir en palabras y armar AND de ORs
+      const terms = search.trim().split(/\s+/);
+      const whereSearch = {
+        [Op.and]: terms.map((word) => ({
+          [Op.or]: [
+            { title:       { [Op.iLike]: `%${word}%` } },
+            { reference:   { [Op.iLike]: `%${word}%` } },
+            { description: { [Op.iLike]: `%${word}%` } },
+          ],
+        })),
+      };
+
+      const rows = await Product.findAll({
+        where:   whereSearch,
+        include: includeTaxonomy,
+        order:   order ? [[order, 'ASC']] : [],
+      });
+
+      let products = rows.map((p) => applyDecorators(p, isAuthenticated));
+      return res.json({
+        products,
+        totalPages: 1,
+        currentPage: 1,
+        totalCount: products.length,
+      });
+    }
+
+    // Si no hay búsqueda, usar la lógica existente de paginación + filtros
+    const rows = await Product.findAll({
       include: includeTaxonomy,
-      order: order ? [[order, 'ASC']] : []
+      order: order ? [[order, 'ASC']] : [],
     });
     let products = rows.map((p) => applyDecorators(p, isAuthenticated));
 
-    
+    // filtro por rango de precio
     if (priceMin != null || priceMax != null) {
       const min = parseInt(priceMin, 10) || 0;
       const max = parseInt(priceMax, 10) || Number.MAX_SAFE_INTEGER;
-
       products = products.filter((p) => {
-        
         const num = parseCOPString(p.publicPrice || p.price?.Precio || '');
         return num >= min && num <= max;
       });
     }
 
-    
+    // filtro por variaciones
     if (variations) {
       const wanted = variations.split(',').map((v) => v.trim());
       products = products.filter((p) => {
         const keys = Array.isArray(p.variations)
-          ? Object.keys(p.variations[0] || {})   
+          ? Object.keys(p.variations[0] || {})
           : Object.keys(p.variations || {});
-        
         return wanted.some((v) => keys.includes(v));
       });
     }
 
-    
-    const total = products.length;
+    // paginación tradicional
+    const total      = products.length;
     const totalPages = Math.ceil(total / limit);
-    const currentPage = Math.max(parseInt(page, 10), 1);
-    const start = (currentPage - 1) * limit;
-    const end = start + parseInt(limit, 10);
-    const paginated = products.slice(start, end);
+    const currentPage= Math.max(parseInt(page, 10), 1);
+    const start      = (currentPage - 1) * limit;
+    const end        = start + parseInt(limit, 10);
+    const paginated  = products.slice(start, end);
 
     return res.json({
       products: paginated,
       totalPages,
       currentPage,
-      totalCount: total
+      totalCount: total,
     });
   } catch (err) {
     console.error('Error fetching all products with filters:', err);
