@@ -1,6 +1,5 @@
-// Crear este archivo en la raíz del backend: backend/test-email.js
 require('dotenv').config();
-const { createTransporter, verifyTransporter } = require('./config/mailConfig');
+const nodemailer = require('nodemailer');
 
 const testEmail = async () => {
   console.log('=== Prueba de configuración de email con iPage ===');
@@ -11,16 +10,22 @@ const testEmail = async () => {
   console.log('================================================\n');
 
   try {
-    const transporter = createTransporter();
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port: parseInt(process.env.SMTP_PORT, 10),
+      secure: process.env.SMTP_SECURE === 'true',
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      },
+      tls: {
+        rejectUnauthorized: false,
+      },
+    });
     
     console.log('Verificando conexión con servidor iPage...');
-    const isReady = await verifyTransporter(transporter);
-    
-    if (!isReady) {
-      console.error('No se pudo conectar al servidor SMTP de iPage');
-      console.error('Verifica tu contraseña y configuración');
-      return;
-    }
+    await transporter.verify();
+    console.log('✅ Conexión SMTP verificada correctamente');
 
     const mailOptions = {
       from: `"Test En Stock" <${process.env.EMAIL_FROM}>`,

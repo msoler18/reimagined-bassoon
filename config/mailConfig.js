@@ -11,13 +11,13 @@ const createTransporter = () => {
       pass: process.env.SMTP_PASS,
     },
     tls: {
-      rejectUnauthorized: false, 
+      rejectUnauthorized: false,
     },
   };
 
   console.log('[MailConfig] Creando transporter con host:', config.host);
   
-  return nodemailer.createTransporter(config);
+  return nodemailer.createTransport(config);
 };
 
 const verifyTransporter = async (transporter) => {
