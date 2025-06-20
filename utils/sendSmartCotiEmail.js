@@ -9,20 +9,11 @@ const sendSmartCotiEmail = async (smartCotiData) => {
     phone,
     email,
     company,
-    nit,
-    address,
-    budget,
     note,
     requiredQuantity,
     maxUnitPrice,
     requiredProduct
   } = smartCotiData;
-
-  const formattedBudget = new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    minimumFractionDigits: 0,
-  }).format(budget);
 
   const formattedMaxPrice = new Intl.NumberFormat('es-CO', {
     style: 'currency',
@@ -65,18 +56,6 @@ const sendSmartCotiEmail = async (smartCotiData) => {
             <td style="padding:5px 0;"><strong>Email:</strong></td>
             <td><a href="mailto:${email}" style="color:#d32f2f;">${email}</a></td>
           </tr>
-          <tr>
-            <td style="padding:5px 0;"><strong>NIT/Cédula:</strong></td>
-            <td>${nit || 'No especificado'}</td>
-          </tr>
-          <tr>
-            <td style="padding:5px 0;"><strong>Dirección:</strong></td>
-            <td>${address || 'No especificada'}</td>
-          </tr>
-          <tr>
-            <td style="padding:5px 0;"><strong>Presupuesto total:</strong></td>
-            <td style="font-size:1.1em;color:#d32f2f;"><strong>${formattedBudget}</strong></td>
-          </tr>
         </table>
       </div>
 
@@ -96,7 +75,7 @@ const sendSmartCotiEmail = async (smartCotiData) => {
   `;
 
   const msg = {
-    to: process.env.EMAIL_USER || 'cotizaciones@en-stock.com',
+    to: 'cotizaciones@en-stock.com', // Directo al email correcto
     from: process.env.EMAIL_USER || 'cotizaciones@en-stock.com',
     subject: '🚀 Nueva Smart Coti - Cotización Rápida',
     html,
