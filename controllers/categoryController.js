@@ -83,13 +83,16 @@ const getPaginatedProductsBySlug = async (req, res) => {
 
     return res.json({
       products,
-      total: count,
-      page: parseInt(page, 10),
+      totalCount: count, 
+      currentPage: parseInt(page, 10), 
       totalPages: Math.ceil(count / limit),
     });
   } catch (error) {
     console.error('Error fetching paginated products:', error);
-    res.status(500).send('Error fetching paginated products');
+    res.status(500).json({ 
+      message: 'Error fetching paginated products',
+      error: error.message 
+    });
   }
 };
 
