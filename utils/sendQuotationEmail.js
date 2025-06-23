@@ -80,7 +80,6 @@ const sendQuotationEmail = async (customerData, cartItems) => {
   const primaryEmail = process.env.EMAIL_TO || 'smartcoti@en-stock.com';
   const ccEmails = process.env.EMAIL_CC ? process.env.EMAIL_CC.split(',').map(e => e.trim()) : [];
 
-
   const mailOptions = {
     from: `"En Stock Promocionales" <${process.env.EMAIL_FROM || process.env.SMTP_USER}>`,
     to: primaryEmail,
@@ -91,8 +90,8 @@ const sendQuotationEmail = async (customerData, cartItems) => {
   };
 
   console.log('[sendQuotationEmail] Enviando email a:', mailOptions.to);
-  if (bccEmails.length > 0) {
-    console.log('[sendQuotationEmail] Con copia oculta a:', bccEmails.length, 'destinatarios');
+  if (ccEmails.length > 0) {
+    console.log('[sendQuotationEmail] Con copia a:', ccEmails.join(', '));
   }
 
   try {
