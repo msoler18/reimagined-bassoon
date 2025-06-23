@@ -77,15 +77,23 @@ const sendQuotationEmail = async (customerData, cartItems) => {
     throw new Error('El servidor de correo no está disponible');
   }
 
+  const primaryEmail = process.env.EMAIL_TO || 'smartcoti@en-stock.com';
+  const ccEmails = process.env.EMAIL_CC ? process.env.EMAIL_CC.split(',').map(e => e.trim()) : [];
+
+
   const mailOptions = {
     from: `"En Stock Promocionales" <${process.env.EMAIL_FROM || process.env.SMTP_USER}>`,
-    to: process.env.EMAIL_TO || 'smartcoti@en-stock.com',
+    to: primaryEmail,
+    cc: ccEmails,
     subject: 'Nueva solicitud de cotización',
     html: html,
     text: `Nueva cotización de ${name} (${company}). Presupuesto: ${formattedBudget}`,
   };
 
   console.log('[sendQuotationEmail] Enviando email a:', mailOptions.to);
+  if (bccEmails.length > 0) {
+    console.log('[sendQuotationEmail] Con copia oculta a:', bccEmails.length, 'destinatarios');
+  }
 
   try {
     const info = await transporter.sendMail(mailOptions);

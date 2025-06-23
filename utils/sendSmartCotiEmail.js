@@ -79,15 +79,22 @@ const sendSmartCotiEmail = async (smartCotiData) => {
     throw new Error('El servidor de correo no está disponible');
   }
 
+  const primaryEmail = process.env.EMAIL_TO || 'smartcoti@en-stock.com';
+  const ccEmails = process.env.EMAIL_CC ? process.env.EMAIL_CC.split(',').map(e => e.trim()) : [];
+
   const mailOptions = {
     from: `"En Stock - Smart Coti" <${process.env.EMAIL_FROM || process.env.SMTP_USER}>`,
-    to: process.env.EMAIL_TO || 'smartcoti@en-stock.com',
+    to: primaryEmail,
+    cc: ccEmails,
     subject: '🚀 Nueva Smart Coti - Cotización Rápida',
     html: html,
     text: `Nueva cotización rápida de ${name} (${company}). Cantidad: ${requiredQuantity} unidades. Precio máximo: ${formattedMaxPrice}`,
   };
 
   console.log('[sendSmartCotiEmail] Enviando email a:', mailOptions.to);
+  if (ccEmails.length > 0) {
+    console.log('[sendSmartCotiEmail] Con copia a:', ccEmails.join(', '));
+  }
 
   try {
     const info = await transporter.sendMail(mailOptions);
