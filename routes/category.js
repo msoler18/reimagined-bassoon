@@ -1,12 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const { getCategoriesWithSubcategories, getPaginatedProductsBySlug } = require('../controllers/categoryController');
-const verifyToken = require('../middlewares/authMiddleware');
+const optionalAuth = require('../middlewares/optionalAuth');
 
-router.get('/categories', verifyToken, getCategoriesWithSubcategories);
+router.get('/categories', optionalAuth, getCategoriesWithSubcategories);
 router.get(
   '/categories/:categorySlug/:subcategorySlug?/products',
-  verifyToken,
+  optionalAuth,
   getPaginatedProductsBySlug
 );
 
