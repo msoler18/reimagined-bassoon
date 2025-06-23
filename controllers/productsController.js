@@ -126,11 +126,12 @@ const getAllProducts = async (req, res) => {
       });
 
       let products = rows.map((p) => applyDecorators(p, isAuthenticated));
+      
       return res.json({
         products,
         totalPages: 1,
         currentPage: 1,
-        totalCount: products.length,
+        totalCount: products.length, 
       });
     }
 
@@ -138,6 +139,7 @@ const getAllProducts = async (req, res) => {
       include: includeTaxonomy,
       order: order ? [[order, 'ASC']] : [],
     });
+    
     let products = rows.map((p) => applyDecorators(p, isAuthenticated));
 
     if (priceMin != null || priceMax != null) {
