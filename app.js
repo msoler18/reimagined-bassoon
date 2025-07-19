@@ -2,55 +2,76 @@ require('dotenv').config({
   path: process.env.NODE_ENV === 'production' ? './.env.production' : './.env',
 });
 
-require('./models/associations');
+// Node.js core modules
+const http = require('http'); // Required for socket.io
+
+// 3rd party modules
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
+const { Server } = require('socket.io'); // Import Server from socket.io
 
-const Product = require('./models/Product');
-const Category = require('./models/Category');
-const Subcategory = require('./models/Subcategory');
+// Local modules
+require('./models/associations');
+const sequelize = require('./config/database');
 
+// Route imports
 const productRoutes = require('./routes/products');
 const authRoutes = require('./routes/auth');
 const adminAuthRoutes = require('./routes/adminAuth');
 const categoryRoutes = require('./routes/category');
 const quotationRoutes = require('./routes/quotation');
 const sitemapRouter = require('./routes/sitemap');
-
-const sequelize = require('./config/database');
+const adminSyncRoutes = require('./routes/adminSync'); // <-- We will create this file
 
 const app = express();
+const server = http.createServer(app); // <-- Create an HTTP server from the Express app
+
+// Configure Socket.io
+const io = new Server(server, {
+  cors: {
+    origin: process.env.FRONTEND_URL || "http://localhost:3001", // Use a variable for your frontend URL
+    methods: ["GET", "POST"]
+  }
+});
+
+// Make the io instance accessible to our routes
+app.set('socketio', io);
+
+// Socket.io connection listener
+io.on('connection', (socket) => {
+  console.log('Admin client connected via WebSocket:', socket.id);
+  // This is a great place to join rooms if you have multiple admins in the future
+  socket.on('disconnect', () => {
+    console.log('Admin client disconnected:', socket.id);
+  });
+});
+
+
 const PORT = process.env.PORT || 3000;
 
-const BASE_URL = process.env.BASE_URL;
-
 app.use(cors());
-
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-/**
- * Note: The images route must be accessible from frontend as:
- * GET /api/images?reference=<productReference>
- */
+// API Routes
 app.use('/api/products', productRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminAuthRoutes);
 app.use('/api', categoryRoutes);
 app.use('/api/quotation', quotationRoutes);
-
+app.use('/api/admin', adminSyncRoutes); // <-- Use the new sync route under the /admin namespace
 app.use('/', sitemapRouter);
 
-app.listen(PORT, () => {
-  console.log(`Server running on ${PORT}`);
-
+// Start the server
+server.listen(PORT, () => { 
+  console.log(`Server running on port ${PORT}`);
   sequelize
     .authenticate()
     .then(() => {
-      console.log('Connected to dataBase');
+      console.log('Connected to the database successfully.');
     })
     .catch(err => {
-      console.error('Error trying to connect DB', err);
+      console.error('Error connecting to the database:', err);
     });
 });
