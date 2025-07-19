@@ -30,7 +30,7 @@ const server = http.createServer(app); // <-- Create an HTTP server from the Exp
 // Configure Socket.io
 const io = new Server(server, {
   cors: {
-    origin: process.env.FRONTEND_URL || "http://localhost:3001", // Use a variable for your frontend URL
+    origin: process.env.FRONTEND_URL || "http://localhost:2000", // Use a variable for your frontend URL
     methods: ["GET", "POST"]
   }
 });
