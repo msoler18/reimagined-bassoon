@@ -32,7 +32,8 @@ const io = new Server(server, {
   cors: {
     origin: process.env.FRONTEND_URL || "http://localhost:2000", // Use a variable for your frontend URL
     methods: ["GET", "POST"]
-  }
+  },
+  transports: ['websocket', 'polling'] 
 });
 
 // Make the io instance accessible to our routes
