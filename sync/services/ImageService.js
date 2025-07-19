@@ -62,7 +62,6 @@ class ImageService {
             // 3. Loop through versions and upload each to S3
             for (const version of Object.values(imageVersions)) {
                 const command = new PutObjectCommand({
-                    // THIS IS THE CORRECTED VARIABLE NAME
                     Bucket: process.env.AWS_S3_BUCKET_NAME, 
                     Key: version.path,
                     Body: version.buffer,
@@ -74,7 +73,6 @@ class ImageService {
             return true;
 
         } catch (error) {
-            // Provide detailed error logging for easier debugging
             console.error(`[ImageService] Failed to process image for ref [${productReference}] from URL [${imageUrl}]. Error: ${error.message}`);
             return false;
         }
