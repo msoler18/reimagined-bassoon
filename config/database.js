@@ -18,7 +18,7 @@ const sequelize = new Sequelize(
         },
       }
       : {},
-    logging: !isProduction,
+    logging: isProduction ? false : console.log,
   }
 );
 

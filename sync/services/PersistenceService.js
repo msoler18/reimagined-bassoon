@@ -1,76 +1,74 @@
 /**
  * @file PersistenceService.js
- * @description A service class for handling all database interactions 
- * (create, update) for products and their taxonomies during synchronization.
- * This service acts as an abstraction layer over Sequelize models.
+ * @description A generic service that handles DB interactions for product synchronization.
+ * It is completely provider-agnostic and relies on receiving a standardized "canonical" product object.
  */
 
-const { Product, Category, Subcategory, ProductCategory, ProductSubcategory } = require('../../models/associations');
+const { Product, Category, Subcategory } = require('../../models/associations');
 const { Op } = require('sequelize');
 const slugify = require('slugify');
+const fs = require('fs');
+const path = require('path');
 
 class PersistenceService {
 
-    /**
-     * Finds or creates product categories and subcategories based on names provided by the provider.
-     * Caches results for the duration of the sync to avoid redundant DB queries.
-     * @private
-     * @param {string[]} categoryNames - An array of category names from the provider.
-     * @param {Map<string, number>} cache - A Map to cache found category IDs.
-     * @returns {Promise<{categoryIds: number[], subcategoryIds: number[]}>}
-     */
-    static async _findOrCreateTaxonomy(categoryNames, cache) {
-        if (!categoryNames || categoryNames.length === 0) {
-            return { categoryIds: [], subcategoryIds: [] };
+    static _loadMappingFile(providerName) {
+        const mapPath = path.join(__dirname, `../mappings/${providerName.toLowerCase()}_category_map.json`);
+        try {
+            if (fs.existsSync(mapPath)) {
+                return JSON.parse(fs.readFileSync(mapPath, 'utf8'));
+            }
+        } catch (e) {
+            throw new Error(`Could not read or parse mapping file for provider: ${providerName}. Error: ${e.message}`);
         }
+        throw new Error(`Mapping file not found for provider: ${providerName} at ${mapPath}`);
+    }
 
-        const categoryIds = [];
-        const subcategoryIds = [];
+    static async _mapTaxonomies(categoryNames, mapping, cache, unmappedLog) {
+        const categoryIds = new Set();
+        const subcategoryIds = new Set();
 
-        for (const name of categoryNames) {
-            const normalizedName = name.toLowerCase().trim();
-            
-            if (cache.has(normalizedName)) {
-                categoryIds.push(cache.get(normalizedName));
+        for (const providerCategoryName of categoryNames) {
+            const mapEntry = mapping[providerCategoryName];
+            if (!mapEntry || !mapEntry.targetCategory) {
+                unmappedLog.add(providerCategoryName);
                 continue;
             }
-
-            // We assume a simple mapping for now. This can be made more complex.
-            // Let's find a category or subcategory that matches the name.
-            const category = await Category.findOne({ where: { name: { [Op.iLike]: name } } });
-            
-            if (category) {
-                categoryIds.push(category.id);
-                cache.set(normalizedName, category.id);
+            const targetCategoryName = mapEntry.targetCategory;
+            if (cache.has(targetCategoryName)) {
+                categoryIds.add(cache.get(targetCategoryName));
             } else {
-                const subcategory = await Subcategory.findOne({ where: { name: { [Op.iLike]: name } } });
-                if (subcategory) {
-                    subcategoryIds.push(subcategory.id);
-                    // Also associate with its parent category
-                    if (subcategory.categoryId && !categoryIds.includes(subcategory.categoryId)) {
-                        categoryIds.push(subcategory.categoryId);
+                const category = await Category.findOne({ where: { name: { [Op.iLike]: targetCategoryName } } });
+                if (category) {
+                    categoryIds.add(category.id);
+                    cache.set(targetCategoryName, category.id);
+                } else {
+                    unmappedLog.add(`'${providerCategoryName}' maps to non-existent Category '${targetCategoryName}'`);
+                }
+            }
+            if (mapEntry.targetSubcategory) {
+                const targetSubcategoryName = mapEntry.targetSubcategory;
+                const subCacheKey = `${targetCategoryName}_${targetSubcategoryName}`;
+                if (cache.has(subCacheKey)) {
+                    subcategoryIds.add(cache.get(subCacheKey));
+                } else {
+                    const subcategory = await Subcategory.findOne({ where: { name: { [Op.iLike]: targetSubcategoryName } } });
+                    if (subcategory) {
+                        subcategoryIds.add(subcategory.id);
+                        cache.set(subCacheKey, subcategory.id);
+                    } else {
+                        unmappedLog.add(`'${providerCategoryName}' maps to non-existent Subcategory '${targetSubcategoryName}'`);
                     }
                 }
             }
         }
-        return { categoryIds: [...new Set(categoryIds)], subcategoryIds: [...new Set(subcategoryIds)] };
+        return { categoryIds: [...categoryIds], subcategoryIds: [...subcategoryIds] };
     }
+    
+    static async findOrCreateAndUpdateProduct(providerName, canonicalProduct, categoryNames, taxonomyCache, unmappedLog) {
+        if (!canonicalProduct.reference) throw new Error('Product reference is required for persistence.');
 
-    /**
-     * Finds a product by its unique reference or creates it if it doesn't exist.
-     * Then, it updates the product with the provided data and associates its taxonomies.
-     * 
-     * @param {object} canonicalProduct - The product data in our standard internal format.
-     * @param {string[]} categoryNames - An array of category/subcategory names from the provider.
-     * @param {Map<string, number>} taxonomyCache - A Map object to cache category lookups.
-     * @returns {Promise<{product: Instance, state: 'created'|'updated'}>}
-     */
-    static async findOrCreateAndUpdateProduct(canonicalProduct, categoryNames, taxonomyCache) {
-        if (!canonicalProduct.reference) {
-            throw new Error('Product reference is required for persistence.');
-        }
-
-        // Add a slug to the product if it doesn't have one
+        const mapping = this._loadMappingFile(providerName);
         if (!canonicalProduct.slug) {
             canonicalProduct.slug = slugify(canonicalProduct.title, { lower: true, strict: true });
         }
@@ -81,23 +79,23 @@ class PersistenceService {
         });
 
         if (!created) {
-            await product.update(canonicalProduct);
+            // GENERIC UPDATE LOGIC: For any existing product from any provider,
+            // we update these dynamic fields.
+            await product.update({
+                variations: canonicalProduct.variations,
+                price: canonicalProduct.price,
+                description: canonicalProduct.description,
+                image_count: canonicalProduct.image_count,
+                warehouse: canonicalProduct.warehouse 
+            });
         }
 
-        // Handle category and subcategory associations
-        const { categoryIds, subcategoryIds } = await this._findOrCreateTaxonomy(categoryNames, taxonomyCache);
+        const { categoryIds, subcategoryIds } = await this._mapTaxonomies(categoryNames, mapping, taxonomyCache, unmappedLog);
         
-        if (categoryIds.length > 0) {
-            await product.setCategories(categoryIds);
-        }
-        if (subcategoryIds.length > 0) {
-            await product.setSubcategories(subcategoryIds);
-        }
+        if (categoryIds.length > 0) await product.setCategories(categoryIds);
+        if (subcategoryIds.length > 0) await product.setSubcategories(subcategoryIds);
 
-        return {
-            product,
-            state: created ? 'created' : 'updated',
-        };
+        return { product, state: created ? 'created' : 'updated' };
     }
 }
 

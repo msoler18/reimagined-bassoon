@@ -1,0 +1,142 @@
+{
+  "Escritura": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": ""
+  },
+  "Nivel Ejecutivo": {
+    "targetCategory": "OFICINA",
+    "targetSubcategory": "Ejecutivos"
+  },
+  "Escrituras Metálicas": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Metálicos"
+  },
+  "Masivos": {
+    "targetCategory": "PRODUCCIÓN NACIONAL",
+    "targetSubcategory": ""
+  },
+  "Escrituras Plásticas y otros": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Plásticos"
+  },
+  "Reingresos Super Esperados": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Halloween": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Regreso Escolar": {
+    "targetCategory": "ARTÍCULOS HOME  OFFICE - TELETRABAJO",
+    "targetSubcategory": ""
+  },
+  "Eco": {
+    "targetCategory": "ECO NATURE",
+    "targetSubcategory": ""
+  },
+  "Oficina y Negocios": {
+    "targetCategory": "OFICINA",
+    "targetSubcategory": ""
+  },
+  "Home Office": {
+    "targetCategory": "ARTÍCULOS HOME  OFFICE - TELETRABAJO",
+    "targetSubcategory": ""
+  },
+  "Variedad de colores": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Big Logo": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Morrales": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Morral (Backpack"
+  },
+  "Maletines": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Ejecutivos"
+  },
+  "Bolsos": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": ""
+  },
+  "Bolsas": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": ""
+  },
+  "Temporada deportiva": {
+    "targetCategory": "DEPORTES",
+    "targetSubcategory": ""
+  },
+  "Tiempo Libre": {
+    "targetCategory": "JUEGOS & ENTRETENIMIENTO",
+    "targetSubcategory": ""
+  },
+  "Viajes": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Recreación y Aventura"
+  },
+  "Automóvil": {
+    "targetCategory": "AUTOMÓVIL",
+    "targetSubcategory": ""
+  },
+  "Pocket": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Tecnología": {
+    "targetCategory": "TECNOLOGÍA",
+    "targetSubcategory": ""
+  },
+  "Audio": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Audífonos"
+  },
+  "Multiuso": {
+    "targetCategory": "HERRAMIENTAS",
+    "targetSubcategory": "Multiusos"
+  },
+  "Hogar": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Artículos Hogar"
+  },
+  "Especial del Café": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": "Mug Cerámica"
+  },
+  "Botellas": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": "Botilitos Plásticos"
+  },
+  "Mugs": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": ""
+  },
+  "Vasos": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": "Vasos y Copas"
+  },
+  "Llaveros": {
+    "targetCategory": "LLAVEROS",
+    "targetSubcategory": ""
+  },
+  "Salud y Belleza": {
+    "targetCategory": "PHARMA Y CUIDADO PERSONAL",
+    "targetSubcategory": ""
+  },
+  "Herramientas": {
+    "targetCategory": "HERRAMIENTAS",
+    "targetSubcategory": ""
+  },
+  "Paraguas / Sombrillas": {
+    "targetCategory": "PARAGUAS E IMPERMEABLES",
+    "targetSubcategory": ""
+  },
+  "Sublimables": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": "Mug Sublimación"
+  }
+}
