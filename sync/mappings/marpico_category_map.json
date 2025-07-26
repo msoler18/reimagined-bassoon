@@ -1,67 +1,67 @@
 {
   "Accesorios de Cocina": {
     "targetCategory": "HOGAR",
-    "targetSubcategory": "Cocina"
+    "targetSubcategory": "Artículos Cocina"
   },
   "Accesorios de Computador": {
     "targetCategory": "TECNOLOGÍA",
-    "targetSubcategory": "Accesorios Computador"
+    "targetSubcategory": "Artículos Smartphone, Tablet y Computador"
   },
   "Accesorios de Escritorio": {
     "targetCategory": "OFICINA",
-    "targetSubcategory": "Escritorio"
+    "targetSubcategory": "Artículos Escritorio"
   },
   "Accesorios de Hogar": {
     "targetCategory": "HOGAR",
-    "targetSubcategory": "Accesorios Hogar"
+    "targetSubcategory": "Artículos Hogar"
   },
   "Accesorios de Mascota": {
     "targetCategory": "VARIEDADES",
-    "targetSubcategory": "Mascotas"
+    "targetSubcategory": "Todos"
   },
   "Accesorios de Mercado": {
     "targetCategory": "VARIEDADES",
-    "targetSubcategory": "Mercado"
+    "targetSubcategory": "Todos"
   },
   "Accesorios de Viaje": {
     "targetCategory": "VARIEDADES",
-    "targetSubcategory": "Recreación y Aventura"
+    "targetSubcategory": "Viaje"
   },
   "Accesorios para Móviles": {
     "targetCategory": "TECNOLOGÍA",
-    "targetSubcategory": "Accesorios Móviles"
+    "targetSubcategory": "Artículos Smartphone, Tablet y Computador"
   },
   "Altavoz": {
-    "targetCategory": "VARIEDADES",
-    "targetSubcategory": "Audio"
+    "targetCategory": "TECNOLOGÍA",
+    "targetSubcategory": "Speaker y parlantes"
   },
   "Aluminio Reciclado": {
     "targetCategory": "ECO NATURE",
-    "targetSubcategory": "Aluminio Reciclado"
+    "targetSubcategory": "Todos"
   },
   "Antiestrés": {
-    "targetCategory": "VARIEDADES",
-    "targetSubcategory": "Antiestrés"
+    "targetCategory": "ANTIESTRES",
+    "targetSubcategory": "Todos"
   },
   "Audífonos": {
-    "targetCategory": "VARIEDADES",
+    "targetCategory": "TECNOLOGÍA",
     "targetSubcategory": "Audífonos"
   },
   "Bambú": {
     "targetCategory": "VARIEDADES",
-    "targetSubcategory": "Bambú"
+    "targetSubcategory": "Todos"
   },
   "Bar": {
-    "targetCategory": "VARIEDADES",
-    "targetSubcategory": "Bar"
+    "targetCategory": "BAR Y VINO",
+    "targetSubcategory": "Todos"
   },
   "Boligrafos en Aluminio": {
     "targetCategory": "ARTÍCULOS DE ESCRITURA",
-    "targetSubcategory": "Aluminio"
+    "targetSubcategory": "Metálicos"
   },
   "Bolsos de Mano": {
     "targetCategory": "MALETINES & BOLSOS",
-    "targetSubcategory": "Bolsos de Mano"
+    "targetSubcategory": "Todos"
   },
   "Bolígrafos Ecológicos": {
     "targetCategory": "ARTÍCULOS DE ESCRITURA",
@@ -77,27 +77,27 @@
   },
   "Bolígrafos con Resaltador": {
     "targetCategory": "ARTÍCULOS DE ESCRITURA",
-    "targetSubcategory": "Con Resaltador"
+    "targetSubcategory": "Bolígrafo con resaltador"
   },
   "Botellas Deportivas Plásticas": {
     "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
-    "targetSubcategory": "Botilitos Plásticos"
+    "targetSubcategory": "Botilitos Deportivos"
   },
   "Botellas en Acero": {
     "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
-    "targetSubcategory": "Botilitos Acero"
+    "targetSubcategory": "Botilitos Metálicos"
   },
   "Botellas en Aluminio": {
     "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
-    "targetSubcategory": "Botilitos Aluminio"
+    "targetSubcategory": "Botilitos Metálicos"
   },
   "Cables y Adaptadores de Carga": {
     "targetCategory": "TECNOLOGÍA",
-    "targetSubcategory": "Cables y Adaptadores"
+    "targetSubcategory": "Adaptadores"
   },
   "Calculadoras": {
-    "targetCategory": "ARTÍCULOS DE ESCRITURA",
-    "targetSubcategory": "Calculadoras"
+    "targetCategory": "CALCULADORAS",
+    "targetSubcategory": "Todos"
   },
   "Canguros": {
     "targetCategory": "MALETINES & BOLSOS",
@@ -105,79 +105,79 @@
   },
   "Cintas Métricas": {
     "targetCategory": "HERRAMIENTAS",
-    "targetSubcategory": "Cintas Métricas"
+    "targetSubcategory": "Metros"
   },
   "Corcho": {
     "targetCategory": "VARIEDADES",
-    "targetSubcategory": "Corcho"
+    "targetSubcategory": "Todos"
   },
   "Cuidado Personal": {
-    "targetCategory": "PHARMA Y CUIDADO PERSONAL",
-    "targetSubcategory": ""
+    "targetCategory": "PHARMA Y CUIDADO PERSONAL ",
+    "targetSubcategory": "Todos"
   },
   "Deportes": {
     "targetCategory": "DEPORTES",
-    "targetSubcategory": ""
+    "targetSubcategory": "Todos"
   },
   "Elaborado de café": {
     "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
     "targetSubcategory": "Mug Cerámica"
   },
   "Especializados en Salud": {
-    "targetCategory": "PHARMA Y CUIDADO PERSONAL",
-    "targetSubcategory": "Especializados en Salud"
+    "targetCategory": "PHARMA Y CUIDADO PERSONAL ",
+    "targetSubcategory": "Pharma"
   },
   "Estuches de Regalo": {
     "targetCategory": "VARIEDADES",
-    "targetSubcategory": "Estuches de Regalo"
+    "targetSubcategory": "Estuches y Monederos"
   },
   "Gafas": {
     "targetCategory": "GAFAS",
-    "targetSubcategory": ""
+    "targetSubcategory": "Todos"
   },
   "Gorras": {
-    "targetCategory": "CONFECCIONES",
-    "targetSubcategory": "Gorras"
+    "targetCategory": "GORRAS",
+    "targetSubcategory": "Todos"
   },
   "Herramienteros": {
     "targetCategory": "HERRAMIENTAS",
-    "targetSubcategory": ""
+    "targetSubcategory": "Set Herramientas"
   },
   "Hubs": {
     "targetCategory": "TECNOLOGÍA",
-    "targetSubcategory": "Hubs"
+    "targetSubcategory": "Todos"
   },
   "Identificadores - Oficina": {
     "targetCategory": "OFICINA",
-    "targetSubcategory": "Identificación"
+    "targetSubcategory": "Tarjeteros"
   },
   "Impermeables": {
     "targetCategory": "PARAGUAS E IMPERMEABLES",
-    "targetSubcategory": ""
+    "targetSubcategory": "Impermeables y ponchos"
   },
   "Kambrel": {
     "targetCategory": "VARIEDADES",
-    "targetSubcategory": ""
+    "targetSubcategory": "Todos"
   },
   "Libretas Ecológicas": {
-    "targetCategory": "ARTÍCULOS DE ESCRITURA",
-    "targetSubcategory": "Ecológicos"
+    "targetCategory": "OFICINA",
+    "targetSubcategory": "Libretas"
   },
   "Libretas Plásticas": {
-    "targetCategory": "ARTÍCULOS DE ESCRITURA",
-    "targetSubcategory": "Plásticos"
+    "targetCategory": "OFICINA",
+    "targetSubcategory": "Libretas"
   },
   "Limas y Manicure": {
-    "targetCategory": "PHARMA Y CUIDADO PERSONAL",
-    "targetSubcategory": "Limas y Manicure"
+    "targetCategory": "PHARMA Y CUIDADO PERSONAL ",
+    "targetSubcategory": "Todos"
   },
   "Linternas": {
     "targetCategory": "ILUMINACIÓN",
-    "targetSubcategory": ""
+    "targetSubcategory": "Linternas LLavero"
   },
   "Llaveros": {
     "targetCategory": "LLAVEROS",
-    "targetSubcategory": ""
+    "targetSubcategory": "Todos"
   },
   "Llaveros Metálicos": {
     "targetCategory": "LLAVEROS",
@@ -185,51 +185,51 @@
   },
   "Llaveros con Linterna": {
     "targetCategory": "LLAVEROS",
-    "targetSubcategory": "Con Linterna"
+    "targetSubcategory": "Con Luz"
   },
   "Lápices, Colores y Crayolas": {
     "targetCategory": "ARTÍCULOS DE ESCRITURA",
-    "targetSubcategory": "Lápices, Colores y Crayolas"
+    "targetSubcategory": "Lápices"
   },
   "Maletas y Estuches de Viaje": {
     "targetCategory": "MALETINES & BOLSOS",
-    "targetSubcategory": "Maletas y Estuches de Viaje"
+    "targetSubcategory": "Organizadores de viaje"
   },
   "Maletines Deportivos": {
     "targetCategory": "MALETINES & BOLSOS",
-    "targetSubcategory": "Deportivos"
+    "targetSubcategory": "Maletínes deportivos"
   },
   "Manos Libres": {
     "targetCategory": "TECNOLOGÍA",
-    "targetSubcategory": "Manos Libres"
+    "targetSubcategory": "Todos"
   },
   "Memos y Adhesivos": {
     "targetCategory": "OFICINA",
-    "targetSubcategory": "Memos y Adhesivos"
+    "targetSubcategory": "Stickies y sets"
   },
   "Morrales": {
     "targetCategory": "MALETINES & BOLSOS",
-    "targetSubcategory": "Morral (Backpack)"
+    "targetSubcategory": "Morral (Backpack"
   },
   "Mugs y Vasos Metálicos": {
     "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
-    "targetSubcategory": "Mugs y Vasos Metálicos"
+    "targetSubcategory": "Mug Metálicos"
   },
   "Neveras Loncheras": {
-    "targetCategory": "HOGAR",
-    "targetSubcategory": "Neveras Loncheras"
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Neveras (Cooler-bags)"
   },
   "PLA": {
-    "targetCategory": "VARIEDADES",
-    "targetSubcategory": "PLA"
+    "targetCategory": "PLA (Ácido Poliláctico)",
+    "targetSubcategory": "Todos"
   },
   "Paja de Trigo": {
     "targetCategory": "ECO NATURE",
-    "targetSubcategory": "Paja de Trigo"
+    "targetSubcategory": "Todos"
   },
   "Paraguas Fashion": {
     "targetCategory": "PARAGUAS E IMPERMEABLES",
-    "targetSubcategory": "Fashion"
+    "targetSubcategory": "lujo"
   },
   "Paraguas Golf": {
     "targetCategory": "PARAGUAS E IMPERMEABLES",
@@ -237,15 +237,15 @@
   },
   "Paraguas Mini": {
     "targetCategory": "PARAGUAS E IMPERMEABLES",
-    "targetSubcategory": "Mini"
+    "targetSubcategory": "Mini 21 Pulgadas"
   },
   "Pastilleros": {
-    "targetCategory": "PHARMA Y CUIDADO PERSONAL",
+    "targetCategory": "PHARMA Y CUIDADO PERSONAL ",
     "targetSubcategory": "Pastilleros"
   },
   "Pilas Power Bank": {
     "targetCategory": "TECNOLOGÍA",
-    "targetSubcategory": "Power Bank"
+    "targetSubcategory": "Cargadores y Pilas recargables"
   },
   "Portaminas": {
     "targetCategory": "ARTÍCULOS DE ESCRITURA",
@@ -253,15 +253,15 @@
   },
   "Recreación": {
     "targetCategory": "VARIEDADES",
-    "targetSubcategory": "Recreación y Aventura"
+    "targetSubcategory": "Todos"
   },
   "Recuperado del Oceano": {
-    "targetCategory": "ECO NATURE",
-    "targetSubcategory": "Recuperado del Océano"
+    "targetCategory": "ECOLOGÍA (ECOPROMO)",
+    "targetSubcategory": "Todos"
   },
   "Relojes": {
     "targetCategory": "RELOJES",
-    "targetSubcategory": ""
+    "targetSubcategory": "Todos"
   },
   "Resaltadores": {
     "targetCategory": "ARTÍCULOS DE ESCRITURA",
@@ -276,23 +276,23 @@
     "targetSubcategory": "Termos"
   },
   "Tetra Pack recuperado": {
-    "targetCategory": "ECO NATURE",
-    "targetSubcategory": "Tetra Pack Recuperado"
+    "targetCategory": "ECOLOGÍA (ECOPROMO)",
+    "targetSubcategory": "Todos"
   },
   "Tula, Morral": {
     "targetCategory": "MALETINES & BOLSOS",
-    "targetSubcategory": "Morral (Backpack)"
+    "targetSubcategory": "Morral (Backpack"
   },
   "USB": {
     "targetCategory": "MEMORIAS USB",
-    "targetSubcategory": ""
+    "targetSubcategory": "Todos"
   },
   "Vasos Plásticos y Ecológicos": {
     "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
-    "targetSubcategory": "Vasos Plásticos y Ecológicos"
+    "targetSubcategory": "Vasos y Copas"
   },
   "Water Based": {
-    "targetCategory": "VARIEDADES",
-    "targetSubcategory": "Water Based"
+    "targetCategory": "ECO NATURE",
+    "targetSubcategory": "Todos"
   }
 }

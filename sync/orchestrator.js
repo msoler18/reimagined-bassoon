@@ -4,7 +4,8 @@
  */
 
 const CdoAdapter = require('./adapters/CdoAdapter');
-const ShopifyAdapter = require('./adapters/ShopifyAdapter'); 
+const ShopifyAdapter = require('./adapters/ShopifyAdapter');
+const MarpicoAdapter = require('./adapters/MarpicoAdapter'); 
 
 
 class Orchestrator {
@@ -34,6 +35,9 @@ class Orchestrator {
                     break;
                 case 'shopify':
                     adapter = new ShopifyAdapter(firstSocket);
+                    break;
+                case 'marpico':
+                    adapter = new MarpicoAdapter(firstSocket);
                     break;
                 default:
                     firstSocket.emit('log', {

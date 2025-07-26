@@ -1,6 +1,8 @@
 /**
  * @file MarpicoAdapter.js
  * @description Adapter for synchronizing products from the Marpico API.
+ * This version includes defensive checks to skip products with missing essential data
+ * and is correctly formatted.
  */
 
 const axios = require('axios');
@@ -11,10 +13,17 @@ class MarpicoAdapter {
     constructor(socket) {
         this.socket = socket;
         this.providerName = 'marpico';
-        this.summary = { provider: 'Marpico', created: 0, updated: 0, skipped: 0, errors: 0, errorDetails: [] };
+        this.summary = {
+            provider: 'Marpico',
+            created: 0,
+            updated: 0,
+            skipped: 0,
+            errors: 0,
+            errorDetails: []
+        };
         this.taxonomyCache = new Map();
         this.headers = {
-            'Authorization': `Api-Key "${process.env.MARPICO_AUTH_TOKEN}"`
+            'Authorization': `Api-Key ${process.env.MARPICO_AUTH_TOKEN}`
         };
     }
 
@@ -22,7 +31,12 @@ class MarpicoAdapter {
         const fullMessage = `[Marpico] ${message}`;
         console.log(fullMessage);
         if (this.socket) {
-            this.socket.emit('log', { provider: 'Marpico', message, level, timestamp: new Date().toISOString() });
+            this.socket.emit('log', {
+                provider: 'Marpico',
+                message,
+                level,
+                timestamp: new Date().toISOString()
+            });
         }
     }
 
@@ -30,19 +44,19 @@ class MarpicoAdapter {
         const aggregatedVariations = {};
         let firstPrice = null;
 
-        // Las variaciones están en el array 'materiales'
         if (Array.isArray(rawProduct.materiales)) {
             rawProduct.materiales.forEach(material => {
-                // La clave es el color, el valor es el inventario
-                aggregatedVariations[material.color_nombre] = material.inventario || 0;
-                if (firstPrice === null && material.precio) {
-                    firstPrice = material.precio;
+                if (material.color_nombre) {
+                    aggregatedVariations[material.color_nombre] = material.inventario || 0;
+                    if (firstPrice === null && material.precio) {
+                        firstPrice = material.precio;
+                    }
                 }
             });
         }
 
         const allImages = Array.isArray(rawProduct.imagenes) ? rawProduct.imagenes.map(img => img.imagen) : [];
-        
+
         const categoryNames = [];
         if (rawProduct.subcategoria_1 && rawProduct.subcategoria_1.nombre) categoryNames.push(rawProduct.subcategoria_1.nombre);
         if (rawProduct.subcategoria_2 && rawProduct.subcategoria_2.nombre) categoryNames.push(rawProduct.subcategoria_2.nombre);
@@ -50,12 +64,14 @@ class MarpicoAdapter {
 
         return {
             canonicalProduct: {
-                reference: rawProduct.familia, // La referencia principal
+                reference: rawProduct.familia,
                 title: rawProduct.descripcion_comercial,
                 description: rawProduct.descripcion_larga,
                 warehouse: 'Marpico',
                 variations: aggregatedVariations,
-                price: { "Precio": firstPrice || "0" },
+                price: {
+                    "Precio": firstPrice || "0"
+                },
                 image_count: allImages.length
             },
             images: allImages,
@@ -70,27 +86,44 @@ class MarpicoAdapter {
         try {
             while (nextUrl) {
                 this.log(`Fetching page: ${nextUrl}`);
-                const response = await axios.get(nextUrl, { headers: this.headers });
+                const response = await axios.get(nextUrl, {
+                    headers: this.headers
+                });
                 const data = response.data;
                 const products = data.results;
 
-                if (!Array.isArray(products)) throw new Error('API response `results` key is not an array.');
-                
+                if (!Array.isArray(products)) {
+                    throw new Error('API response `results` key is not an array.');
+                }
+
                 for (const product of products) {
+                    // --- VALIDACIÓN DEFENSIVA ---
+                    if (!product.familia || !product.descripcion_comercial) {
+                        this.log(`Skipping product due to missing reference or title. Raw data: ${JSON.stringify(product)}`, 'warn');
+                        this.summary.skipped++;
+                        continue;
+                    }
+
                     try {
-                        const { canonicalProduct, images, categoryNames } = this.transform(product);
+                        const {
+                            canonicalProduct,
+                            images,
+                            categoryNames
+                        } = this.transform(product);
                         const unmappedCategories = new Set();
 
-                        const { state } = await PersistenceService.findOrCreateAndUpdateProduct(
+                        const {
+                            state
+                        } = await PersistenceService.findOrCreateAndUpdateProduct(
                             this.providerName,
                             canonicalProduct,
                             categoryNames,
                             this.taxonomyCache,
                             unmappedCategories
                         );
-                        
+
                         if (unmappedCategories.size > 0) {
-                            this.log(`WARN for [${product.familia}]: Unmapped categories: [${[...unmappedCategories].join(', ')}].`, 'warn');
+                            this.log(`WARN for [${product.familia}]: Unmapped categories found: [${[...unmappedCategories].join(', ')}].`, 'warn');
                         }
 
                         if (state === 'created') {
@@ -107,7 +140,10 @@ class MarpicoAdapter {
 
                     } catch (error) {
                         this.summary.errors++;
-                        this.summary.errorDetails.push({ reference: product.familia, error: error.message });
+                        this.summary.errorDetails.push({
+                            reference: product.familia,
+                            error: error.message
+                        });
                         this.log(`Error processing product ${product.familia}: ${error.message}`, 'error');
                     }
                 }
@@ -117,12 +153,15 @@ class MarpicoAdapter {
             const errorMessage = error.response ? JSON.stringify(error.response.data) : error.message;
             this.log(`FATAL: Marpico API connection failed. Details: ${errorMessage}`, 'error');
             this.summary.errors++;
-            this.summary.errorDetails.push({ provider: 'Marpico', error: `Connection failed: ${errorMessage}` });
+            this.summary.errorDetails.push({
+                provider: 'Marpico',
+                error: `Connection failed: ${errorMessage}`
+            });
         }
-        
+
         this.log('Synchronization finished.');
         this.log(`Summary: ${this.summary.created} created, ${this.summary.updated} updated, ${this.summary.errors} errors, ${this.summary.skipped} skipped.`);
-        
+
         if (this.socket) {
             this.socket.emit('summary', this.summary);
         }
