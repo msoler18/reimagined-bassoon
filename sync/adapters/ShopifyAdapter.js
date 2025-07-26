@@ -56,13 +56,13 @@ class ShopifyAdapter {
         this.graphqlUrl = `https://${BOTON_PROMO_SHOPIFY_STORE_DOMAIN}/admin/api/${BOTON_PROMO_SHOPIFY_API_VERSION}/graphql.json`;
         this.headers = { 'X-Shopify-Access-Token': BOTON_PROMO_SHOPIFY_ACCESS_TOKEN };
         this.socket = socket;
-        this.providerName = 'shopify'; // Internal name for loading the correct mapping file
+        this.providerName = 'shopify'; 
         this.summary = { provider: 'Boton Promo', created: 0, updated: 0, skipped: 0, errors: 0, errorDetails: [] }; // User-facing name
         this.taxonomyCache = new Map();
     }
 
     log(message, level = 'info') {
-        const fullMessage = `[Boton Promo] ${message}`; // Use user-facing name in logs
+        const fullMessage = `[Boton Promo] ${message}`;
         console.log(fullMessage);
         if (this.socket) {
             this.socket.emit('log', { provider: 'Boton Promo', message, level, timestamp: new Date().toISOString() });
@@ -75,8 +75,12 @@ class ShopifyAdapter {
 
         rawProduct.variants.edges.forEach(variantEdge => {
             const variant = variantEdge.node;
-            const key = variant.sku || variant.title;
-            aggregatedVariations[key] = variant.inventoryQuantity || 0;
+            const key = variant.title;
+
+            if (key && key.trim() !== "") {
+              aggregatedVariations[key] = variant.inventoryQuantity || 0;
+            }
+
             if (firstPrice === null) {
                 firstPrice = variant.price;
             }
