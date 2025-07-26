@@ -61,6 +61,10 @@ Product.init({
     allowNull: false,
     defaultValue: 0,
   },
+  image_files: { 
+    type: DataTypes.JSONB,
+    allowNull: true,
+  },
 }, {
   sequelize,
   modelName: 'Product',

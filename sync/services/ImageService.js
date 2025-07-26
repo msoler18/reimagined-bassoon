@@ -1,57 +1,59 @@
 /**
  * @file ImageService.js
  * @description A service for downloading, processing, and uploading product images to S3.
- * It handles resizing to various thumbnail dimensions and follows the project's specific naming convention.
+ * It uses a hash-based naming convention to ensure immutability.
  */
 
 const sharp = require('sharp');
 const axios = require('axios');
+const crypto = require('crypto'); // Importar el módulo crypto
 const { S3Client, PutObjectCommand, HeadObjectCommand } = require('@aws-sdk/client-s3');
 
-// Initialize the S3 client using credentials from environment variables.
 const s3Client = new S3Client({
-    region: process.env.AWS_REGION,
+    region: process.env.AWS_S3_REGION, // Usar AWS_S3_REGION si está definido, si no AWS_REGION
     credentials: {
         accessKeyId: process.env.AWS_ACCESS_KEY_ID,
         secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
     }
 });
 
-
 class ImageService {
-    static async processAndUploadFromUrl(imageUrl, productReference, imageIndex, totalImages) {
-        if (!imageUrl || !productReference) return false;
+    // Función helper para crear un hash corto y determinista de la URL
+    static _createHash(url) {
+        return crypto.createHash('sha1').update(url).digest('hex').substring(0, 10);
+    }
+
+    // El método ahora solo necesita la URL y la referencia
+    static async processAndUploadFromUrl(imageUrl, productReference) {
+        if (!imageUrl || !productReference) return null;
 
         const fixedReference = productReference.replace(/\s+/g, '_');
-        const baseFileName = `_ref_${fixedReference}_img_${imageIndex}_of_${totalImages}.jpg`;
+        const hash = this._createHash(imageUrl);
+        const baseFileName = `_ref_${fixedReference}_-_${hash}.jpg`; // Nuevo esquema de nombrado
 
         try {
-            // --- NUEVA LÓGICA DE VERIFICACIÓN ---
-            // 1. Comprueba si el archivo original ya existe en S3.
+            // 1. Comprueba si el archivo ya existe en S3.
             const headCommand = new HeadObjectCommand({
                 Bucket: process.env.AWS_S3_BUCKET_NAME,
                 Key: baseFileName,
             });
             await s3Client.send(headCommand);
             
-            // Si el comando anterior no lanzó un error, el archivo existe.
-            console.log(`[ImageService] Image ${baseFileName} already exists on S3. Skipping.`);
-            return true;
+            // Si no hay error, el archivo existe. Devolvemos el nombre del archivo.
+            return baseFileName;
         
         } catch (error) {
             // Si el error es 'NotFound', significa que el archivo NO existe y debemos subirlo.
             if (error.name !== 'NotFound') {
                 console.error(`[ImageService] Error checking S3 for ${baseFileName}:`, error.message);
-                return false; // Otro error (permisos, etc.), no continuar.
+                return null; // Otro error (permisos, etc.), no continuar.
             }
             
-            // Si es 'NotFound', procedemos con la lógica de subida como antes.
+            // Si es 'NotFound', procedemos con la lógica de subida.
             try {
                 const response = await axios.get(imageUrl, { 
                     responseType: 'arraybuffer',
-                    timeout: 30000, // 30 segundos de timeout
-                    maxContentLength: 50 * 1024 * 1024, // 50MB max
-                    maxBodyLength: 50 * 1024 * 1024
+                    timeout: 30000,
                 });
                 const originalBuffer = Buffer.from(response.data, 'binary');
 
@@ -71,11 +73,11 @@ class ImageService {
                     await s3Client.send(putCommand);
                 }
                 console.log(`[ImageService] Successfully uploaded new image ${baseFileName}`);
-                return true;
+                return baseFileName; // Devolvemos el nombre del archivo en caso de éxito
 
             } catch (uploadError) {
                 console.error(`[ImageService] Failed to upload image for ref [${productReference}] from URL [${imageUrl}]. Error: ${uploadError.message}`);
-                return false;
+                return null;
             }
         }
     }

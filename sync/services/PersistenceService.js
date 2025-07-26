@@ -1,7 +1,6 @@
 /**
  * @file PersistenceService.js
  * @description A generic service that handles DB interactions for product synchronization.
- * It is completely provider-agnostic and relies on receiving a standardized "canonical" product object.
  */
 
 const { Product, Category, Subcategory } = require('../../models/associations');
@@ -64,33 +63,37 @@ class PersistenceService {
         }
         return { categoryIds: [...categoryIds], subcategoryIds: [...subcategoryIds] };
     }
-    
-    static async findOrCreateAndUpdateProduct(providerName, canonicalProduct, categoryNames, taxonomyCache, unmappedLog) {
-        if (!canonicalProduct.reference) throw new Error('Product reference is required for persistence.');
 
-        const mapping = this._loadMappingFile(providerName);
+    static async findOrCreateAndUpdateProduct(providerName, canonicalProduct, categoryNames, taxonomyCache, unmappedLog) {
+        if (!canonicalProduct.reference || canonicalProduct.reference.trim() === '') {
+            throw new Error(`Product reference is empty for product titled "${canonicalProduct.title || 'N/A'}". Cannot persist.`);
+        }
+        const reference = canonicalProduct.reference.trim();
+
         if (!canonicalProduct.slug) {
-            canonicalProduct.slug = slugify(canonicalProduct.title, { lower: true, strict: true });
+            canonicalProduct.slug = slugify(canonicalProduct.title || reference, { lower: true, strict: true, remove: /[*+~.()'"!:@]/g });
         }
         
         const [product, created] = await Product.findOrCreate({
-            where: { reference: canonicalProduct.reference },
+            where: { reference: reference },
             defaults: canonicalProduct,
         });
 
+        console.log(`[PersistenceService] Ref: ${reference} - In DB? ${!created}. Action: ${created ? 'CREATE' : 'UPDATE'}`);
+
         if (!created) {
-            // GENERIC UPDATE LOGIC: For any existing product from any provider,
-            // we update these dynamic fields.
             await product.update({
                 title: canonicalProduct.title,
                 variations: canonicalProduct.variations,
                 price: canonicalProduct.price,
                 description: canonicalProduct.description,
                 image_count: canonicalProduct.image_count,
-                warehouse: canonicalProduct.warehouse 
+                image_files: canonicalProduct.image_files,
+                warehouse: canonicalProduct.warehouse,
             });
         }
 
+        const mapping = this._loadMappingFile(providerName);
         const { categoryIds, subcategoryIds } = await this._mapTaxonomies(categoryNames, mapping, taxonomyCache, unmappedLog);
         
         if (categoryIds.length > 0) await product.setCategories(categoryIds);

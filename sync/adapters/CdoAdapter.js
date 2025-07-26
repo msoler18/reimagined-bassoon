@@ -1,7 +1,6 @@
 /**
  * @file CdoAdapter.js
- * @description Adapter for CDO. All CDO-specific logic, including data cleaning,
- * happens here before passing a standardized object to the PersistenceService.
+ * @description Adapter for CDO. Implements the new image handling logic.
  */
 
 const axios = require('axios');
@@ -20,33 +19,46 @@ class CdoAdapter {
         this.taxonomyCache = new Map();
     }
 
-    log(message, level = 'info') { /* ... */ }
+    log(message, level = 'info') {
+        const fullMessage = `[CDO] ${message}`;
+        console.log(fullMessage);
+        if (this.socket) {
+            this.socket.emit('log', {
+                provider: 'CDO',
+                message,
+                level,
+                timestamp: new Date().toISOString()
+            });
+        }
+    }
 
     transform(rawProduct) {
         const aggregatedVariations = {};
         let firstPrice = null;
-        const allImages = [];
+        const imageUrls = new Set(); // Usar un Set para evitar URLs duplicadas
 
         rawProduct.variants.forEach(variant => {
             aggregatedVariations[variant.color] = parseInt(variant.stock_available, 10) || 0;
             if (firstPrice === null) firstPrice = variant.net_price;
-            if (variant.picture && variant.picture.original) allImages.push(variant.picture.original);
-            if (variant.detail_picture && variant.detail_picture.original) allImages.push(variant.detail_picture.original);
+            if (variant.picture && variant.picture.original) imageUrls.add(variant.picture.original);
+            if (variant.detail_picture && variant.detail_picture.original) imageUrls.add(variant.detail_picture.original);
         });
 
+        const canonicalProduct = {
+            reference: rawProduct.code,
+            title: rawProduct.name,
+            description: rawProduct.description,
+            warehouse: 'CDO',
+            variations: aggregatedVariations,
+            price: { "Precio": firstPrice || "0" },
+            // Los campos de imagen se llenarán después de procesarlas
+            image_count: 0,
+            image_files: []
+        };
+        
         return {
-            canonicalProduct: {
-                reference: rawProduct.code,
-                title: rawProduct.name,
-                description: rawProduct.description,
-                // --- LÓGICA DE LIMPIEZA ESPECÍFICA DE CDO ---
-                // Siempre generamos el nombre de bodega correcto y estandarizado.
-                warehouse: 'CDO',
-                variations: aggregatedVariations,
-                price: { "Precio": firstPrice || "0" },
-                image_count: allImages.length
-            },
-            images: allImages,
+            canonicalProduct,
+            imageUrls: [...imageUrls], // Devolver un array de URLs únicas
             categoryNames: rawProduct.category ? rawProduct.category.split(',').map(c => c.trim()) : []
         };
     }
@@ -67,32 +79,33 @@ class CdoAdapter {
                 }
 
                 try {
-                    const { canonicalProduct, images, categoryNames } = this.transform(product);
-                    const unmappedCategories = new Set();
+                    // 1. Transformar datos básicos
+                    const { canonicalProduct, imageUrls, categoryNames } = this.transform(product);
+                    
+                    // 2. Procesar imágenes y recolectar nombres de archivo
+                    const processedImageFiles = [];
+                    for (const url of imageUrls) {
+                        const fileName = await ImageService.processAndUploadFromUrl(url, canonicalProduct.reference);
+                        if (fileName) {
+                            processedImageFiles.push(fileName);
+                        }
+                    }
+                    canonicalProduct.image_files = processedImageFiles;
+                    canonicalProduct.image_count = processedImageFiles.length;
 
+                    // 3. Persistir en la base de datos
+                    const unmappedCategories = new Set();
                     const { state } = await PersistenceService.findOrCreateAndUpdateProduct(
                         this.providerName,
-                        canonicalProduct, // El objeto ya está limpio y estandarizado
+                        canonicalProduct,
                         categoryNames,
                         this.taxonomyCache,
                         unmappedCategories
                     );
 
-                    if (unmappedCategories.size > 0) {
-                        this.log(`WARN for [${product.code}]: Unmapped categories: [${[...unmappedCategories].join(', ')}].`, 'warn');
-                    }
-
-                    if (state === 'created') {
-                        this.summary.created++;
-                        this.log(`NEW: ${canonicalProduct.reference} - ${canonicalProduct.title}`);
-                    } else {
-                        this.summary.updated++;
-                        this.log(`UPDATED: ${canonicalProduct.reference} - ${canonicalProduct.title}`);
-                    }
-
-                    for (let i = 0; i < images.length; i++) {
-                        await ImageService.processAndUploadFromUrl(images[i], canonicalProduct.reference, i + 1, images.length);
-                    }
+                    if (unmappedCategories.size > 0) this.log(`WARN for [${product.code}]: Unmapped categories: [${[...unmappedCategories].join(', ')}].`, 'warn');
+                    if (state === 'created') this.summary.created++; else this.summary.updated++;
+                    this.log(`${state === 'created' ? 'NEW' : 'UPDATED'}: ${canonicalProduct.reference} - ${canonicalProduct.title}`);
 
                 } catch (error) {
                     this.summary.errors++;

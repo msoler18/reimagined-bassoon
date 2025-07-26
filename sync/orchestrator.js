@@ -1,67 +1,66 @@
 /**
  * @file orchestrator.js
- * @description Central controller to manage and run different provider synchronization tasks.
+ * @description Central module to trigger synchronization tasks for different providers.
  */
 
 const CdoAdapter = require('./adapters/CdoAdapter');
+const MarpicoAdapter = require('./adapters/MarpicoAdapter');
 const ShopifyAdapter = require('./adapters/ShopifyAdapter');
-const MarpicoAdapter = require('./adapters/MarpicoAdapter'); 
-
+const PromoopcionAdapter = require('./adapters/PromoopcionAdapter');
 
 class Orchestrator {
-    /**
-     * Runs the synchronization task for a specific provider.
-     * This method is designed to be called in a non-blocking way.
-     * @param {string} providerName - The name of the provider to sync (e.g., 'cdo').
-     * @param {object} io - The main socket.io server instance.
-     */
-    static async run(providerName, io) {
-        // Find the specific socket of the client who initiated the request.
-        // Note: This simple approach gets the first connected socket. It works well
-        // for a single-admin system. For a multi-admin system, you would use socket.io rooms.
-        const firstSocket = io.sockets.sockets.values().next().value;
-
-        if (!firstSocket) {
-            console.error('[Orchestrator] Cannot run sync: No admin client is connected via WebSocket.');
-            return;
-        }
-
+    static async run(provider, io) {
+        const socket = io; // La instancia de socket.io
         let adapter;
 
+        console.log(`[Orchestrator] Received request to sync provider: ${provider}`);
+
         try {
-            switch (providerName.toLowerCase()) {
+            switch (provider.toLowerCase()) {
                 case 'cdo':
-                    adapter = new CdoAdapter(firstSocket);
-                    break;
-                case 'shopify':
-                    adapter = new ShopifyAdapter(firstSocket);
+                    adapter = new CdoAdapter(socket);
                     break;
                 case 'marpico':
-                    adapter = new MarpicoAdapter(firstSocket);
+                    adapter = new MarpicoAdapter(socket);
                     break;
+                case 'shopify':
+                    adapter = new ShopifyAdapter(socket);
+                    break;
+                case 'promoopcion':
+                    adapter = new PromoopcionAdapter(socket);
+                    break;
+                case 'catalogos':
+                    console.log('[Orchestrator] Catalogos adapter is not yet implemented.');
+                    if (socket) {
+                        socket.emit('log', { provider: 'Catalogos', message: 'Este proveedor aún no está implementado.', level: 'error', timestamp: new Date().toISOString() });
+                        socket.emit('summary', { provider: 'Catalogos', created: 0, updated: 0, skipped: 0, errors: 1, errorDetails: [{ error: 'Not implemented' }]});
+                    }
+                    return;
                 default:
-                    firstSocket.emit('log', {
-                        provider: 'System',
-                        message: `Error: Provider '${providerName}' is not a valid or implemented adapter.`,
-                        level: 'error',
-                        timestamp: new Date().toISOString()
-                    });
-                    console.error(`[Orchestrator] Invalid provider specified: ${providerName}`);
+                    console.error(`[Orchestrator] Unknown provider: ${provider}`);
+                    if (socket) {
+                         socket.emit('log', { provider: 'System', message: `Proveedor desconocido: ${provider}`, level: 'error', timestamp: new Date().toISOString() });
+                    }
                     return;
             }
 
+            // Si el adaptador se instanció correctamente, lo ejecutamos.
             if (adapter) {
                 await adapter.synchronize();
+                console.log(`[Orchestrator] Synchronization finished for ${provider}.`);
             }
 
         } catch (error) {
-            console.error(`[Orchestrator] A critical error occurred during the orchestration for ${providerName}:`, error);
-            firstSocket.emit('log', {
-                provider: 'System',
-                message: `A fatal error occurred: ${error.message}`,
-                level: 'error',
-                timestamp: new Date().toISOString()
-            });
+            // Este catch robusto atrapará cualquier error que ocurra durante la instanciación o la sincronización.
+            console.error(`[Orchestrator] A critical error occurred during the orchestration for ${provider}:`, error);
+            if (socket) {
+                 socket.emit('log', {
+                    provider: provider,
+                    message: `Error crítico en la orquestación: ${error.message}`,
+                    level: 'error',
+                    timestamp: new Date().toISOString()
+                });
+            }
         }
     }
 }
