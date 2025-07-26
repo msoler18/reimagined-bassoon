@@ -47,7 +47,12 @@ class ImageService {
             
             // Si es 'NotFound', procedemos con la lógica de subida como antes.
             try {
-                const response = await axios.get(imageUrl, { responseType: 'arraybuffer' });
+                const response = await axios.get(imageUrl, { 
+                    responseType: 'arraybuffer',
+                    timeout: 30000, // 30 segundos de timeout
+                    maxContentLength: 50 * 1024 * 1024, // 50MB max
+                    maxBodyLength: 50 * 1024 * 1024
+                });
                 const originalBuffer = Buffer.from(response.data, 'binary');
 
                 const imageVersions = {
@@ -61,8 +66,7 @@ class ImageService {
                         Bucket: process.env.AWS_S3_BUCKET_NAME,
                         Key: version.path,
                         Body: version.buffer,
-                        ContentType: 'image/jpeg',
-                        ACL: 'public-read'
+                        ContentType: 'image/jpeg'
                     });
                     await s3Client.send(putCommand);
                 }

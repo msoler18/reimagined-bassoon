@@ -82,6 +82,7 @@ class PersistenceService {
             // GENERIC UPDATE LOGIC: For any existing product from any provider,
             // we update these dynamic fields.
             await product.update({
+                title: canonicalProduct.title,
                 variations: canonicalProduct.variations,
                 price: canonicalProduct.price,
                 description: canonicalProduct.description,
