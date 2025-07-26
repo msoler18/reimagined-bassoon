@@ -1,0 +1,310 @@
+{
+  "Accesorios de Fiesta": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Agendas": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": ""
+  },
+  "Alcancías": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Alcancías"
+  },
+  "Aseo - Hogar +": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Artículos Hogar"
+  },
+  "Automóvil - Hogar +": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Artículos Hogar"
+  },
+  "Bicicletas - Hogar +": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Artículos Hogar"
+  },
+  "Bicicletas y Accesorios": {
+    "targetCategory": "BICICLETA",
+    "targetSubcategory": ""
+  },
+  "Bioseguridad": {
+    "targetCategory": "ARTÍCULOS CUIDADO  PERSONAL - COVID-19",
+    "targetSubcategory": ""
+  },
+  "Bolsas": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": ""
+  },
+  "Bolsos": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": ""
+  },
+  "Botilitos": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": "Botilitos Plásticos"
+  },
+  "Botilitos - Hogar +": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Artículos Hogar"
+  },
+  "Botones": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Carnaval": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Carros": {
+    "targetCategory": "AUTOMÓVIL",
+    "targetSubcategory": ""
+  },
+  "Catalogo Esferos y Llaveros": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Catálogo Juguetes y Navidad": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Catálogo Nacional e Importado": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Catálogos": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Cocina - Hogar+": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Artículos Hogar"
+  },
+  "Colombia": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Cuidado Personal": {
+    "targetCategory": "PHARMA Y CUIDADO PERSONAL ",
+    "targetSubcategory": ""
+  },
+  "Cuidado Personal - Hogar+": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Artículos Hogar"
+  },
+  "DTF UV": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Decoración para Fiestas": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Dia de la mujer": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Dia del niño": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Didácticos": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Día de la Madre": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Día del Padre": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Ecológicos": {
+    "targetCategory": "ECO NATURE",
+    "targetSubcategory": ""
+  },
+  "Escolar Oficina": {
+    "targetCategory": "ARTÍCULOS HOME  OFFICE - TELETRABAJO",
+    "targetSubcategory": ""
+  },
+  "Esferos": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": ""
+  },
+  "Esferos Ecológicos": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Ecológicos"
+  },
+  "Esferos Publicitarios": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": ""
+  },
+  "Esferos Temáticos": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": ""
+  },
+  "Esferos de Alta Gama": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": ""
+  },
+  "Estuches Kits": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Estuches Bolígrafos"
+  },
+  "Fiesta": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Globos": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Gorras y Camisetas": {
+    "targetCategory": "CONFECCIONES",
+    "targetSubcategory": ""
+  },
+  "Herramientas": {
+    "targetCategory": "HERRAMIENTAS",
+    "targetSubcategory": ""
+  },
+  "Herramientas - Hogar +": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Artículos Hogar"
+  },
+  "Hogar": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": ""
+  },
+  "Hogar - Hogar +": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Artículos Hogar"
+  },
+  "HogarPlus+": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Artículos Hogar"
+  },
+  "Identificación": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Insumos": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Juguetes": {
+    "targetCategory": "JUEGOS & ENTRETENIMIENTO",
+    "targetSubcategory": ""
+  },
+  "Laser": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Linternas y Lamparas": {
+    "targetCategory": "ILUMINACIÓN",
+    "targetSubcategory": ""
+  },
+  "Llaveros": {
+    "targetCategory": "LLAVEROS",
+    "targetSubcategory": ""
+  },
+  "Lápices": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Lápices"
+  },
+  "Maquinas": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Mascotas": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Mascotas - Hogar +": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Artículos Hogar"
+  },
+  "Menaje para Fiestas": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Morrales": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Morral (Backpack"
+  },
+  "Morrales - Hogar +": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Artículos Hogar"
+  },
+  "Mugs": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": ""
+  },
+  "Muñecas": {
+    "targetCategory": "INFANTIL",
+    "targetSubcategory": ""
+  },
+  "Nacional": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Navidad": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Nuevos": {
+    "targetCategory": "NUEVOS PRODUCTOS 2023",
+    "targetSubcategory": ""
+  },
+  "Ofertas": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Plastisol": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Promocionales": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Relojes": {
+    "targetCategory": "RELOJES",
+    "targetSubcategory": ""
+  },
+  "Resaltadores": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Resaltadores"
+  },
+  "San Valentín": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Servicios": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Sillas": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": ""
+  },
+  "Sombrillas": {
+    "targetCategory": "PARAGUAS E IMPERMEABLES",
+    "targetSubcategory": ""
+  },
+  "Sublimación": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": "Mug Sublimación"
+  },
+  "Tecnología - Hogar +": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Artículos Hogar"
+  },
+  "Tecnología y Gadgets": {
+    "targetCategory": "TECNOLOGÍA",
+    "targetSubcategory": ""
+  },
+  "USB": {
+    "targetCategory": "MEMORIAS USB",
+    "targetSubcategory": ""
+  }
+}
