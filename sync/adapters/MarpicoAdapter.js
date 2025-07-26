@@ -44,8 +44,9 @@ class MarpicoAdapter {
 
         if (Array.isArray(rawProduct.materiales)) {
             rawProduct.materiales.forEach(material => {
-                if (material.color_nombre) {
-                    aggregatedVariations[material.color_nombre] = material.inventario || 0;
+                const key = material.color_nombre || material.variedad;
+                if (key) {
+                    aggregatedVariations[key.trim()] = parseInt(material.inventario, 10) || 0;
                     if (firstPrice === null && material.precio) {
                         firstPrice = material.precio;
                     }
@@ -63,8 +64,8 @@ class MarpicoAdapter {
         return {
             canonicalProduct: {
                 reference: rawProduct.familia,
-                title: rawProduct.descripcion_comercial,
-                description: rawProduct.descripcion_larga,
+                title: rawProduct.descripcion_comercial || rawProduct.familia,
+                description: rawProduct.descripcion_larga || rawProduct.descripcion_comercial,
                 warehouse: 'Marpico',
                 variations: aggregatedVariations,
                 price: { "Precio": firstPrice || "0" },

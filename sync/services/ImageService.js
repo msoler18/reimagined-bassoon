@@ -62,6 +62,7 @@ class ImageService {
                         Key: version.path,
                         Body: version.buffer,
                         ContentType: 'image/jpeg',
+                        ACL: 'public-read'
                     });
                     await s3Client.send(putCommand);
                 }
