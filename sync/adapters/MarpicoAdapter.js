@@ -1,8 +1,6 @@
 /**
  * @file MarpicoAdapter.js
  * @description Adapter for synchronizing products from the Marpico API.
- * This version includes defensive checks to skip products with missing essential data
- * and is correctly formatted.
  */
 
 const axios = require('axios');
@@ -69,9 +67,7 @@ class MarpicoAdapter {
                 description: rawProduct.descripcion_larga,
                 warehouse: 'Marpico',
                 variations: aggregatedVariations,
-                price: {
-                    "Precio": firstPrice || "0"
-                },
+                price: { "Precio": firstPrice || "0" },
                 image_count: allImages.length
             },
             images: allImages,
@@ -86,9 +82,7 @@ class MarpicoAdapter {
         try {
             while (nextUrl) {
                 this.log(`Fetching page: ${nextUrl}`);
-                const response = await axios.get(nextUrl, {
-                    headers: this.headers
-                });
+                const response = await axios.get(nextUrl, { headers: this.headers });
                 const data = response.data;
                 const products = data.results;
 
@@ -97,7 +91,6 @@ class MarpicoAdapter {
                 }
 
                 for (const product of products) {
-                    // --- VALIDACIÓN DEFENSIVA ---
                     if (!product.familia || !product.descripcion_comercial) {
                         this.log(`Skipping product due to missing reference or title. Raw data: ${JSON.stringify(product)}`, 'warn');
                         this.summary.skipped++;
@@ -105,23 +98,17 @@ class MarpicoAdapter {
                     }
 
                     try {
-                        const {
-                            canonicalProduct,
-                            images,
-                            categoryNames
-                        } = this.transform(product);
+                        const { canonicalProduct, images, categoryNames } = this.transform(product);
                         const unmappedCategories = new Set();
 
-                        const {
-                            state
-                        } = await PersistenceService.findOrCreateAndUpdateProduct(
+                        const { state } = await PersistenceService.findOrCreateAndUpdateProduct(
                             this.providerName,
                             canonicalProduct,
                             categoryNames,
                             this.taxonomyCache,
                             unmappedCategories
                         );
-
+                        
                         if (unmappedCategories.size > 0) {
                             this.log(`WARN for [${product.familia}]: Unmapped categories found: [${[...unmappedCategories].join(', ')}].`, 'warn');
                         }
@@ -140,10 +127,7 @@ class MarpicoAdapter {
 
                     } catch (error) {
                         this.summary.errors++;
-                        this.summary.errorDetails.push({
-                            reference: product.familia,
-                            error: error.message
-                        });
+                        this.summary.errorDetails.push({ reference: product.familia, error: error.message });
                         this.log(`Error processing product ${product.familia}: ${error.message}`, 'error');
                     }
                 }
@@ -153,15 +137,12 @@ class MarpicoAdapter {
             const errorMessage = error.response ? JSON.stringify(error.response.data) : error.message;
             this.log(`FATAL: Marpico API connection failed. Details: ${errorMessage}`, 'error');
             this.summary.errors++;
-            this.summary.errorDetails.push({
-                provider: 'Marpico',
-                error: `Connection failed: ${errorMessage}`
-            });
+            this.summary.errorDetails.push({ provider: 'Marpico', error: `Connection failed: ${errorMessage}` });
         }
-
+        
         this.log('Synchronization finished.');
         this.log(`Summary: ${this.summary.created} created, ${this.summary.updated} updated, ${this.summary.errors} errors, ${this.summary.skipped} skipped.`);
-
+        
         if (this.socket) {
             this.socket.emit('summary', this.summary);
         }
