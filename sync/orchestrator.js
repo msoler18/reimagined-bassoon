@@ -4,8 +4,8 @@
  */
 
 const CdoAdapter = require('./adapters/CdoAdapter');
-// Import other adapters here as you create them
-// const PromoopcionAdapter = require('./adapters/PromoopcionAdapter');
+const ShopifyAdapter = require('./adapters/ShopifyAdapter'); 
+
 
 class Orchestrator {
     /**
@@ -32,9 +32,9 @@ class Orchestrator {
                 case 'cdo':
                     adapter = new CdoAdapter(firstSocket);
                     break;
-                // case 'promoopcion':
-                //     adapter = new PromoopcionAdapter(firstSocket);
-                //     break;
+                case 'shopify':
+                    adapter = new ShopifyAdapter(firstSocket);
+                    break;
                 default:
                     firstSocket.emit('log', {
                         provider: 'System',
