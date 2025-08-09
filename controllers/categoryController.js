@@ -1,13 +1,13 @@
 const { Op } = require('sequelize');
-const Category           = require('../models/Category');
-const Subcategory        = require('../models/Subcategory');
-const Product            = require('../models/Product');
-const ProductCategory    = require('../models/ProductCategory');
+const Category = require('../models/Category');
+const Subcategory = require('../models/Subcategory');
+const Product = require('../models/Product');
+const ProductCategory = require('../models/ProductCategory');
 const ProductSubcategory = require('../models/ProductSubcategory');
 
 const decorateWithInventory = require('../utils/inventoryDecorator');
-const decoratePromoOpcion   = require('../utils/promoOpcionDecorator');
-const decorateWithPrices    = require('../utils/priceDecorator');
+const decoratePromoOpcion = require('../utils/promoOpcionDecorator');
+const decorateWithPrices = require('../utils/priceDecorator'); // Ahora es una función async
 
 const getCategoriesWithSubcategories = async (req, res) => {
   try {
@@ -66,9 +66,10 @@ const getPaginatedProductsBySlug = async (req, res) => {
       ],
       limit: parseInt(limit, 10),
       offset,
-      distinct: true, 
+      distinct: true,
     });
 
+    // --- APLICAR DECORADORES ---
     let products = rows.map((product) => {
       let p = decorateWithInventory(product);
       p = decoratePromoOpcion(p);
@@ -76,22 +77,21 @@ const getPaginatedProductsBySlug = async (req, res) => {
     });
 
     if (isAuthenticated) {
-      products = products.map((product) =>
-        decorateWithPrices(product, true)
-      );
+      // <-- CAMBIO: Usar Promise.all para manejar el decorador asíncrono
+      products = await Promise.all(products.map(product => decorateWithPrices(product)));
     }
 
     return res.json({
       products,
-      totalCount: count, 
-      currentPage: parseInt(page, 10), 
+      totalCount: count,
+      currentPage: parseInt(page, 10),
       totalPages: Math.ceil(count / limit),
     });
   } catch (error) {
     console.error('Error fetching paginated products:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       message: 'Error fetching paginated products',
-      error: error.message 
+      error: error.message,
     });
   }
 };

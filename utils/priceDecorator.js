@@ -1,36 +1,55 @@
 // backend/utils/priceDecorator.js
 
 const { parseCOPString, formatCOP } = require('./priceHelpers');
+const PricingRule = require('../models/PricingRule');
 
-// --- 1. Definimos las reglas de precios aquí temporalmente ---
-const PRICING_RULES = {
-  // key: nombre del 'warehouse' en minúsculas
-  // value: { operation: 'add'/'subtract', percentage: 0.XX }
-  'marpico':      { operation: 'subtract', percentage: 0.25 }, // -25%
-  'promoopcion':  { operation: 'subtract', percentage: 0.16 }, // -16%
-  'cdo':          { operation: 'add',      percentage: 0.02 }, // +2%
-  'boton promo':  { operation: 'add',      percentage: 0.20 }, // +20%
-  // 'shopify' es el providerName, pero el warehouse es 'Boton Promo'
-};
+// --- 1. Caché en memoria para las reglas de precios ---
+let pricingRulesCache = null;
 
 /**
- * Aplica las reglas de negocio para calcular el precio público basado en el precio de bodega.
- * @param {number} basePrice - El precio numérico de la bodega.
- * @param {string} warehouse - El nombre del proveedor (ej: 'Marpico', 'CDO').
- * @returns {number} El precio público calculado.
+ * Carga las reglas de precios desde la BD y las guarda en caché.
+ * La caché se invalida cada 5 minutos para recoger cambios sin sobrecargar la BD.
  */
-function calculatePublicPrice(basePrice, warehouse) {
-  if (!basePrice || !warehouse) {
-    return basePrice; // Si no hay precio o bodega, no hacer nada
+async function getPricingRules() {
+  if (pricingRulesCache) {
+    return pricingRulesCache;
   }
 
+  try {
+    const rulesFromDB = await PricingRule.findAll({ where: { isEnabled: true } });
+    const rulesMap = rulesFromDB.reduce((acc, rule) => {
+      // Usamos el nombre del proveedor en minúsculas como clave
+      acc[rule.providerName.toLowerCase()] = {
+        operation: rule.operation,
+        percentage: rule.percentage
+      };
+      return acc;
+    }, {});
+
+    pricingRulesCache = rulesMap;
+    
+    // Invalidar la caché después de 5 minutos
+    setTimeout(() => {
+      pricingRulesCache = null;
+    }, 5 * 60 * 1000);
+
+    return rulesMap;
+  } catch (error) {
+    console.error("Error fetching pricing rules:", error);
+    return {}; // Devolver objeto vacío en caso de error
+  }
+}
+
+// La función calculatePublicPrice se mantiene casi igual
+async function calculatePublicPrice(basePrice, warehouse) {
+  if (!basePrice || !warehouse) return basePrice;
+  
+  const rules = await getPricingRules(); // <-- Obtenemos las reglas de la caché/BD
   const warehouseKey = warehouse.toLowerCase();
-  const rule = PRICING_RULES[warehouseKey];
+  const rule = rules[warehouseKey];
 
-  if (!rule) {
-    return basePrice; // Si no hay regla para esta bodega, devolver el precio base
-  }
-
+  if (!rule) return basePrice;
+  
   let finalPrice;
   if (rule.operation === 'add') {
     finalPrice = basePrice * (1 + rule.percentage);
@@ -40,42 +59,26 @@ function calculatePublicPrice(basePrice, warehouse) {
     finalPrice = basePrice;
   }
   
-  // Redondear a 2 decimales para evitar problemas de flotantes
   return Math.round(finalPrice * 100) / 100;
 }
 
-/**
- * Decora un objeto de producto con los campos `warehousePrice` y `publicPrice` formateados.
- * @param {object} product - El objeto de producto de Sequelize.
- * @returns {object} El producto decorado.
- */
-function decorateWithPrices(product) {
+// La función decorateWithPrices ahora debe ser asíncrona
+async function decorateWithPrices(product) {
   const productJSON = product.toJSON ? product.toJSON() : product;
-
-  // El 'price.Precio' es el que viene de la API del proveedor
   const basePriceString = productJSON.price?.Precio || '0';
   const basePriceNum = parseCOPString(basePriceString);
   
   if (isNaN(basePriceNum)) {
-    return {
-      ...productJSON,
-      warehousePrice: 'N/A',
-      publicPrice: 'N/A',
-    };
+    return { ...productJSON, warehousePrice: 'N/A', publicPrice: 'N/A' };
   }
 
-  // El precio de bodega es el precio base, formateado.
   const warehousePriceFormatted = formatCOP(basePriceNum);
-
-  // Calculamos el precio público usando nuestra nueva lógica.
-  const publicPriceNum = calculatePublicPrice(basePriceNum, productJSON.warehouse);
+  
+  // Ahora esperamos el resultado de esta función asíncrona
+  const publicPriceNum = await calculatePublicPrice(basePriceNum, productJSON.warehouse);
   const publicPriceFormatted = formatCOP(publicPriceNum);
 
-  return {
-    ...productJSON,
-    warehousePrice: warehousePriceFormatted, // ej: "$100.000"
-    publicPrice: publicPriceFormatted,      // ej: "$75.000"
-  };
+  return { ...productJSON, warehousePrice: warehousePriceFormatted, publicPrice: publicPriceFormatted };
 }
 
 module.exports = decorateWithPrices;
