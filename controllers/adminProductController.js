@@ -9,6 +9,7 @@ exports.getAllProducts = async (req, res) => {
 
   try {
     const { count, rows } = await Product.findAndCountAll({
+      attributes: ['id', 'title', 'reference', 'slug', 'warehouse'],
       limit,
       offset,
       order: [['id', 'DESC']],
