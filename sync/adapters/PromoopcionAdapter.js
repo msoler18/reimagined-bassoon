@@ -70,34 +70,52 @@ class PromoopcionAdapter {
         }
     }
 
-    transform(product, stockMap) {
-        // ... Este método no necesita cambios, se queda igual ...
-    }
-
     async synchronize() {
         this.log('Starting synchronization...');
         try {
             await this.fetchAndCacheStock();
             this.log('Fetching all product definitions...');
             
-            // Usamos el payload específico para productos, sin el parámetro 'format'
+            // Usamos el payload específico para productos
             const response = await axios.post(this.productsUrl, this.productsPayload, this.axiosConfig);
             const responseData = response.data;
 
-            // La misma validación robusta de antes
-            if (responseData.success === false) {
-                 throw new Error(`API returned a failure message: ${responseData.respusta || 'No details provided'}`);
+            // Log the actual response structure for debugging
+            this.log(`Raw API Response Type: ${typeof responseData}`);
+            if (typeof responseData === 'object' && responseData !== null) {
+                this.log(`Response keys: ${Object.keys(responseData).join(', ')}`);
             }
 
-            const products = responseData.data;
+            let products = null;
 
-            if (!Array.isArray(products)) {
-                console.error('[PromoOpcion] Unexpected API response structure for products:', JSON.stringify(responseData, null, 2));
-                throw new Error('Main product response key "respusta" exists but is not an array.');
+            // Try different possible response structures
+            if (Array.isArray(responseData)) {
+                // Case 1: Response is directly an array of products
+                products = responseData;
+                this.log('Response is a direct array of products');
+            } else if (responseData && Array.isArray(responseData.data)) {
+                // Case 2: Response has a 'data' key with array
+                products = responseData.data;
+                this.log('Response has products in .data property');
+            } else if (responseData && Array.isArray(responseData.products)) {
+                // Case 3: Response has a 'products' key with array
+                products = responseData.products;
+                this.log('Response has products in .products property');
+            } else if (responseData && responseData.success === false) {
+                // Case 4: API explicitly returned an error
+                const errorMsg = responseData.message || responseData.respuesta || responseData.error || 'API returned failure';
+                throw new Error(`API returned error: ${errorMsg}`);
+            } else {
+                // Case 5: Unknown structure - log it and throw error
+                console.error('[PromoOpcion] Complete API response structure:', JSON.stringify(responseData, null, 2));
+                throw new Error(`Unexpected API response structure. Expected array of products but got: ${typeof responseData}`);
+            }
+
+            if (!Array.isArray(products) || products.length === 0) {
+                throw new Error('No products found in API response or products is not an array');
             }
             
             this.log(`Found ${products.length} parent products to process.`);
-            // ... El resto del bucle 'for' para procesar productos se mantiene exactamente igual ...
 
             for (const product of products) {
                 if (!product.skuPadre || !Array.isArray(product.hijos) || product.hijos.length === 0) {
