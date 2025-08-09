@@ -89,7 +89,7 @@ class PromoopcionAdapter {
                  throw new Error(`API returned a failure message: ${responseData.respusta || 'No details provided'}`);
             }
 
-            const products = responseData.respusta;
+            const products = responseData.Productos;
 
             if (!Array.isArray(products)) {
                 console.error('[PromoOpcion] Unexpected API response structure for products:', JSON.stringify(responseData, null, 2));
