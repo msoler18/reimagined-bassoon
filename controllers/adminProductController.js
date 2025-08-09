@@ -4,7 +4,7 @@ const slugify = require('slugify');
 
 // GET /api/admin/products - Listar todos los productos con paginación
 exports.getAllProducts = async (req, res) => {
-  const { page = 1, limit = 15 } = req.query;
+  const { page = 1, limit = 40 } = req.query;
   const offset = (page - 1) * limit;
 
   try {
