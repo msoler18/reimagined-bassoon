@@ -6,7 +6,7 @@ const Subcategory = require('../models/Subcategory');
 const ProductCategory = require('../models/ProductCategory');
 const ProductSubcategory = require('../models/ProductSubcategory');
 
-const decorateWithPrices = require('../utils/priceDecorator'); // Ahora es una función async
+const { decorateWithPrices } = require('../utils/priceDecorator'); // Ahora es una función async
 const decorateWithInventory = require('../utils/inventoryDecorator');
 const decoratePromoOpcion = require('../utils/promoOpcionDecorator');
 const { parseCOPString } = require('../utils/priceHelpers');
