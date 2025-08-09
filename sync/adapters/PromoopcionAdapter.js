@@ -88,27 +88,27 @@ class PromoopcionAdapter {
 
             let products = null;
 
-            // Try different possible response structures
-            if (Array.isArray(responseData)) {
-                // Case 1: Response is directly an array of products
+            // Handle the specific API response structure: { success: boolean, response: array }
+            if (responseData && responseData.success === false) {
+                // Case 1: API explicitly returned an error
+                const errorMsg = responseData.message || responseData.response || responseData.error || 'API returned failure';
+                throw new Error(`API returned error: ${errorMsg}`);
+            } else if (responseData && Array.isArray(responseData.response)) {
+                // Case 2: Response has products in .response property (this is the expected structure)
+                products = responseData.response;
+                this.log('Response has products in .response property');
+            } else if (Array.isArray(responseData)) {
+                // Case 3: Response is directly an array of products
                 products = responseData;
                 this.log('Response is a direct array of products');
             } else if (responseData && Array.isArray(responseData.data)) {
-                // Case 2: Response has a 'data' key with array
+                // Case 4: Response has a 'data' key with array
                 products = responseData.data;
                 this.log('Response has products in .data property');
-            } else if (responseData && Array.isArray(responseData.products)) {
-                // Case 3: Response has a 'products' key with array
-                products = responseData.products;
-                this.log('Response has products in .products property');
-            } else if (responseData && responseData.success === false) {
-                // Case 4: API explicitly returned an error
-                const errorMsg = responseData.message || responseData.respuesta || responseData.error || 'API returned failure';
-                throw new Error(`API returned error: ${errorMsg}`);
             } else {
                 // Case 5: Unknown structure - log it and throw error
                 console.error('[PromoOpcion] Complete API response structure:', JSON.stringify(responseData, null, 2));
-                throw new Error(`Unexpected API response structure. Expected array of products but got: ${typeof responseData}`);
+                throw new Error(`Unexpected API response structure. Expected array of products but got: ${typeof responseData}. Keys found: ${Object.keys(responseData || {}).join(', ')}`);
             }
 
             if (!Array.isArray(products) || products.length === 0) {
