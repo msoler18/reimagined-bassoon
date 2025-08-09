@@ -22,7 +22,8 @@ const adminAuthRoutes = require('./routes/adminAuth');
 const categoryRoutes = require('./routes/category');
 const quotationRoutes = require('./routes/quotation');
 const sitemapRouter = require('./routes/sitemap');
-const adminSyncRoutes = require('./routes/adminSync'); // <-- We will create this file
+const adminSyncRoutes = require('./routes/adminSync');
+const adminProductRoutes = require('./routes/adminProducts');
 
 const app = express();
 const server = http.createServer(app); // <-- Create an HTTP server from the Express app
@@ -61,7 +62,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminAuthRoutes);
 app.use('/api', categoryRoutes);
 app.use('/api/quotation', quotationRoutes);
-app.use('/api/admin', adminSyncRoutes); // <-- Use the new sync route under the /admin namespace
+app.use('/api/admin', adminSyncRoutes);
+app.use('/api/admin/products', adminProductRoutes);
 app.use('/', sitemapRouter);
 
 // Start the server
