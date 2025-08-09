@@ -1,6 +1,6 @@
 /**
  * @file PromoopcionAdapter.js
- * @description Adapter for PromoOpcion. Implements the new image handling logic.
+ * @description Adapter for synchronizing products from the PromoOpcion API.
  */
 
 const axios = require('axios');
@@ -12,11 +12,30 @@ class PromoopcionAdapter {
         this.socket = socket;
         this.providerName = 'promoopcion';
         this.userFacingProviderName = 'PromoOpcion';
-        this.credentials = { user: process.env.PROMOOPCION_USER, password: process.env.PROMOOPCION_PASSWORD };
+        
+        this.credentials = {
+            user: process.env.PROMOOPCION_USER,
+            password: process.env.PROMOOPCION_PASSWORD
+        };
         this.productsUrl = 'https://promocionalesenlinea.net/api/all-products';
         this.stocksUrl = 'https://promocionalesenlinea.net/api/all-stocks';
-        this.axiosConfig = { maxContentLength: Infinity, maxBodyLength: Infinity, timeout: 120000 };
-        this.summary = { provider: this.userFacingProviderName, created: 0, updated: 0, skipped: 0, errors: 0, errorDetails: [] };
+        
+        // --- AQUÍ ESTÁ EL CAMBIO ---
+        this.axiosConfig = {
+            maxContentLength: Infinity,
+            maxBodyLength: Infinity,
+            timeout: 300000 // 5 minutos (300,000 ms)
+        };
+        // --- FIN DEL CAMBIO ---
+
+        this.summary = {
+            provider: this.userFacingProviderName,
+            created: 0,
+            updated: 0,
+            skipped: 0,
+            errors: 0,
+            errorDetails: []
+        };
         this.taxonomyCache = new Map();
         this.stockMap = new Map();
     }
@@ -24,7 +43,14 @@ class PromoopcionAdapter {
     log(message, level = 'info') {
         const fullMessage = `[${this.userFacingProviderName}] ${message}`;
         console.log(fullMessage);
-        if (this.socket) this.socket.emit('log', { provider: this.userFacingProviderName, message, level, timestamp: new Date().toISOString() });
+        if (this.socket) {
+            this.socket.emit('log', {
+                provider: this.userFacingProviderName,
+                message,
+                level,
+                timestamp: new Date().toISOString()
+            });
+        }
     }
 
     async fetchAndCacheStock() {

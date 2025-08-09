@@ -1,6 +1,7 @@
 /**
  * @file CdoAdapter.js
- * @description Adapter for CDO. Implements the new image handling logic.
+ * @description Adapter for CDO. Based on the original functional version, but with
+ * robust variant grouping and the new image handling logic.
  */
 
 const axios = require('axios');
@@ -23,78 +24,106 @@ class CdoAdapter {
         const fullMessage = `[CDO] ${message}`;
         console.log(fullMessage);
         if (this.socket) {
-            this.socket.emit('log', {
-                provider: 'CDO',
-                message,
-                level,
-                timestamp: new Date().toISOString()
-            });
+            this.socket.emit('log', { provider: 'CDO', message, level, timestamp: new Date().toISOString() });
         }
     }
 
-    transform(rawProduct) {
-        const aggregatedVariations = {};
-        let firstPrice = null;
-        const imageUrls = new Set(); // Usar un Set para evitar URLs duplicadas
-
-        rawProduct.variants.forEach(variant => {
-            aggregatedVariations[variant.color] = parseInt(variant.stock_available, 10) || 0;
-            if (firstPrice === null) firstPrice = variant.net_price;
-            if (variant.picture && variant.picture.original) imageUrls.add(variant.picture.original);
-            if (variant.detail_picture && variant.detail_picture.original) imageUrls.add(variant.detail_picture.original);
-        });
-
-        const canonicalProduct = {
-            reference: rawProduct.code,
-            title: rawProduct.name,
-            description: rawProduct.description,
-            warehouse: 'CDO',
-            variations: aggregatedVariations,
-            price: { "Precio": firstPrice || "0" },
-            // Los campos de imagen se llenarán después de procesarlas
-            image_count: 0,
-            image_files: []
-        };
-        
-        return {
-            canonicalProduct,
-            imageUrls: [...imageUrls], // Devolver un array de URLs únicas
-            categoryNames: rawProduct.category ? rawProduct.category.split(',').map(c => c.trim()) : []
-        };
+    // Función para obtener la referencia base de la variante.
+    // La API de CDO es peculiar. 'BOLIGRAFO "OTTO"' tiene código 'BP240'. 'BOLIGRAFO "NANDO"' tiene 'BP241-Azul'.
+    // Esta función intenta normalizar eso al código base.
+    _getBaseReference(code) {
+        if (typeof code !== 'string') return null;
+        const parts = code.split('-');
+        if (parts.length > 1) {
+            // Intenta ser inteligente: si la última parte es un color, quítala.
+            const lastPart = parts[parts.length - 1].toLowerCase();
+            const commonColors = ['azul', 'rojo', 'verde', 'negro', 'blanco', 'amarillo', 'naranja', 'plata', 'dorado'];
+            if (commonColors.some(color => lastPart.includes(color))) {
+                 parts.pop();
+                 return parts.join('-');
+            }
+        }
+        return code;
     }
 
     async synchronize() {
         this.log('Starting synchronization...');
         try {
             const response = await this.api.get('/products');
-            const products = response.data;
-            if (!Array.isArray(products)) throw new Error('API response is not an array.');
-            this.log(`Found ${products.length} parent products to process.`);
+            // La API de CDO devuelve un array donde cada elemento es un producto, PERO a veces un producto padre está dividido en varios elementos.
+            const rawProductList = response.data;
+            if (!Array.isArray(rawProductList)) throw new Error('API response is not an array.');
+            
+            this.log(`Received ${rawProductList.length} items. Grouping them by base product...`);
 
-            for (const product of products) {
-                if (!product.variants || product.variants.length === 0) {
-                    this.log(`Skipping product ${product.code} (no variants).`, 'warn');
+            // --- LÓGICA DE AGRUPACIÓN ---
+            const groupedProducts = new Map();
+
+            for (const productData of rawProductList) {
+                // La clave de agrupación será la referencia base.
+                const groupKey = this._getBaseReference(productData.code);
+                if (!groupKey) continue;
+                
+                if (!groupedProducts.has(groupKey)) {
+                    // Si no existe, creamos el grupo con los datos del primer producto que encontramos.
+                    groupedProducts.set(groupKey, {
+                        ...productData, // Copiamos todos los datos del primer producto
+                        variants: [],    // Sobrescribimos 'variants' con un array vacío para llenarlo
+                    });
+                }
+                
+                // Agregamos todas las variantes del item actual al grupo.
+                if (Array.isArray(productData.variants)) {
+                    const group = groupedProducts.get(groupKey);
+                    group.variants.push(...productData.variants);
+                }
+            }
+
+            this.log(`Grouped into ${groupedProducts.size} parent products. Processing...`);
+            
+            // --- PROCESAR LOS GRUPOS ---
+            for (const [reference, parentProduct] of groupedProducts.entries()) {
+                if (!parentProduct.variants || parentProduct.variants.length === 0) {
+                    this.log(`Skipping product ${parentProduct.name} (${reference}) - no variants found.`, 'warn');
                     this.summary.skipped++;
                     continue;
                 }
 
                 try {
-                    // 1. Transformar datos básicos
-                    const { canonicalProduct, imageUrls, categoryNames } = this.transform(product);
+                    // Ahora construimos el producto canónico a partir del grupo
+                    const aggregatedVariations = {};
+                    const imageUrls = new Set();
+                    let firstPrice = null;
+
+                    for(const variant of parentProduct.variants) {
+                        if (variant.color) aggregatedVariations[variant.color] = parseInt(variant.stock_available, 10) || 0;
+                        if (firstPrice === null) firstPrice = variant.net_price;
+                        if (variant.picture && variant.picture.original) imageUrls.add(variant.picture.original);
+                        if (variant.detail_picture && variant.detail_picture.original) imageUrls.add(variant.detail_picture.original);
+                    }
+
+                    const canonicalProduct = {
+                        reference: reference, // La referencia es la clave del grupo
+                        title: parentProduct.name.replace(/\s*\([^)]+\)$/, '').trim(), // Limpiamos el título
+                        description: parentProduct.description,
+                        warehouse: 'CDO',
+                        variations: aggregatedVariations,
+                        price: { "Precio": firstPrice || "0" },
+                        image_count: 0,
+                        image_files: []
+                    };
                     
-                    // 2. Procesar imágenes y recolectar nombres de archivo
                     const processedImageFiles = [];
                     for (const url of imageUrls) {
                         const fileName = await ImageService.processAndUploadFromUrl(url, canonicalProduct.reference);
-                        if (fileName) {
-                            processedImageFiles.push(fileName);
-                        }
+                        if (fileName) processedImageFiles.push(fileName);
                     }
                     canonicalProduct.image_files = processedImageFiles;
                     canonicalProduct.image_count = processedImageFiles.length;
 
-                    // 3. Persistir en la base de datos
+                    const categoryNames = parentProduct.category ? parentProduct.category.split(',').map(c => c.trim()) : [];
                     const unmappedCategories = new Set();
+
                     const { state } = await PersistenceService.findOrCreateAndUpdateProduct(
                         this.providerName,
                         canonicalProduct,
@@ -103,14 +132,14 @@ class CdoAdapter {
                         unmappedCategories
                     );
 
-                    if (unmappedCategories.size > 0) this.log(`WARN for [${product.code}]: Unmapped categories: [${[...unmappedCategories].join(', ')}].`, 'warn');
+                    if (unmappedCategories.size > 0) this.log(`WARN for [${reference}]: Unmapped categories: [${[...unmappedCategories].join(', ')}].`, 'warn');
                     if (state === 'created') this.summary.created++; else this.summary.updated++;
                     this.log(`${state === 'created' ? 'NEW' : 'UPDATED'}: ${canonicalProduct.reference} - ${canonicalProduct.title}`);
 
                 } catch (error) {
                     this.summary.errors++;
-                    this.summary.errorDetails.push({ reference: product.code, error: error.message });
-                    this.log(`Error processing product ${product.code}: ${error.message}`, 'error');
+                    this.summary.errorDetails.push({ reference: reference, error: error.message });
+                    this.log(`Error processing product group ${reference}: ${error.message}`, 'error');
                 }
             }
         } catch (error) {
