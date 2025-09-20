@@ -119,17 +119,3 @@ module.exports = {
   decorateWithPrices,
   clearPricingRulesCache,
 };
-
-SELECT 
-    id,
-    reference,
-    title,
-    description,
-    price,
-    variations,
-    warehouse,
-    image_count,
-    image_files,
-FROM "Products" 
-WHERE reference = 'EST-REGAL' 
-AND warehouse = 'Catalogos Promocionales';
