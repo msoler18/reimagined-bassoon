@@ -1,3 +1,5 @@
+// scripts/updateCatalogosProducts.js
+
 require('dotenv').config();
 const { Product, Category, Subcategory, ProductCategory, ProductSubcategory } = require('../models/associations');
 const sequelize = require('../config/database');
@@ -110,22 +112,22 @@ const updateProductCategories = async (product, categoryMapping) => {
 
     // Remove existing category associations
     await ProductCategory.destroy({
-      where: { productId: product.id }
+      where: { ProductId: product.id }  // ✅ CORREGIDO: ProductId con mayúscula
     });
 
     await ProductSubcategory.destroy({
-      where: { productId: product.id }
+      where: { ProductId: product.id }  // ✅ CORREGIDO: ProductId con mayúscula
     });
 
     // Add new category associations
     await ProductCategory.create({
-      productId: product.id,
-      categoryId: category.id
+      ProductId: product.id,      // ✅ CORREGIDO: ProductId con mayúscula
+      CategoryId: category.id     // ✅ CORREGIDO: CategoryId con mayúscula
     });
 
     await ProductSubcategory.create({
-      productId: product.id,
-      subcategoryId: subcategory.id
+      ProductId: product.id,        // ✅ CORREGIDO: ProductId con mayúscula
+      SubcategoryId: subcategory.id // ✅ CORREGIDO: SubcategoryId con mayúscula
     });
 
     console.log(`    ✅ Categories updated: ${categoryMapping.targetCategory} > ${categoryMapping.targetSubcategory}`);
