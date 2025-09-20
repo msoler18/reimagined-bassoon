@@ -96,7 +96,7 @@ const updateProductCategories = async (product, categoryMapping, transaction) =>
 
     if (!category) {
       console.log(`    ⚠️  Category "${categoryMapping.targetCategory}" not found, skipping...`);
-      return;
+      return false;
     }
 
     // Find subcategory by name and categoryId
@@ -110,7 +110,7 @@ const updateProductCategories = async (product, categoryMapping, transaction) =>
 
     if (!subcategory) {
       console.log(`    ⚠️  Subcategory "${categoryMapping.targetSubcategory}" not found, skipping...`);
-      return;
+      return false;
     }
 
     // Remove existing category associations
@@ -136,9 +136,61 @@ const updateProductCategories = async (product, categoryMapping, transaction) =>
     }, { transaction });
 
     console.log(`    ✅ Categories updated: ${categoryMapping.targetCategory} > ${categoryMapping.targetSubcategory}`);
+    return true;
 
   } catch (error) {
     console.log(`    ❌ Error updating categories: ${error.message}`);
+    return false;
+  }
+};
+
+/**
+ * Updates a single product with error handling
+ * @param {Object} product - Product to update
+ * @param {Object} categoryMap - Category mapping object
+ * @param {Object} transaction - Database transaction
+ * @param {boolean} dryRun - If true, only shows what would be changed
+ */
+const updateSingleProduct = async (product, categoryMap, transaction, dryRun) => {
+  try {
+    console.log(`\n🔄 Processing product ID: ${product.id}`);
+    console.log(`   Reference: ${product.reference}`);
+    console.log(`   Current title: ${product.title}`);
+    console.log(`   Description: ${product.description?.substring(0, 100)}...`);
+
+    // Generate new title
+    const newTitle = generateTitle(product.description, product.reference);
+    console.log(`   New title: ${newTitle}`);
+
+    // Map to category
+    const categoryMapping = mapToCategory(product.description, categoryMap);
+    console.log(`   Category mapping: ${categoryMapping.targetCategory} > ${categoryMapping.targetSubcategory}`);
+
+    if (!dryRun) {
+      // Update product title
+      await Product.update(
+        { title: newTitle },
+        { where: { id: product.id }, transaction }
+      );
+
+      // Update categories
+      const categorySuccess = await updateProductCategories(product, categoryMapping, transaction);
+
+      if (categorySuccess) {
+        console.log(`   ✅ Product ${product.id} updated successfully`);
+        return { success: true, error: null };
+      } else {
+        console.log(`   ⚠️  Product ${product.id} title updated but categories failed`);
+        return { success: true, error: 'Categories failed' };
+      }
+    } else {
+      console.log(`   �� Would update product ${product.id}`);
+      return { success: true, error: null };
+    }
+
+  } catch (error) {
+    console.log(`   ❌ Error processing product ${product.id}: ${error.message}`);
+    return { success: false, error: error.message };
   }
 };
 
@@ -182,41 +234,18 @@ const updateCatalogosProducts = async (dryRun = false) => {
 
     let updatedCount = 0;
     let errorCount = 0;
+    let categoryErrorCount = 0;
 
+    // Process each product individually
     for (const product of products) {
-      console.log(`\n🔄 Processing product ID: ${product.id}`);
-      console.log(`   Reference: ${product.reference}`);
-      console.log(`   Current title: ${product.title}`);
-      console.log(`   Description: ${product.description?.substring(0, 100)}...`);
-
-      try {
-        // Generate new title
-        const newTitle = generateTitle(product.description, product.reference);
-        console.log(`   New title: ${newTitle}`);
-
-        // Map to category
-        const categoryMapping = mapToCategory(product.description, categoryMap);
-        console.log(`   Category mapping: ${categoryMapping.targetCategory} > ${categoryMapping.targetSubcategory}`);
-
-        if (!dryRun) {
-          // Update product title
-          await Product.update(
-            { title: newTitle },
-            { where: { id: product.id }, transaction }
-          );
-
-          // Update categories
-          await updateProductCategories(product, categoryMapping, transaction);
-
-          console.log(`   ✅ Product ${product.id} updated successfully`);
-        } else {
-          console.log(`   🔍 Would update product ${product.id}`);
-        }
-
+      const result = await updateSingleProduct(product, categoryMap, transaction, dryRun);
+      
+      if (result.success) {
         updatedCount++;
-
-      } catch (error) {
-        console.log(`   ❌ Error processing product ${product.id}: ${error.message}`);
+        if (result.error === 'Categories failed') {
+          categoryErrorCount++;
+        }
+      } else {
         errorCount++;
       }
     }
@@ -229,7 +258,8 @@ const updateCatalogosProducts = async (dryRun = false) => {
     console.log(`\n📊 Summary:`);
     console.log(`   Products processed: ${products.length}`);
     console.log(`   Successfully updated: ${updatedCount}`);
-    console.log(`   Errors: ${errorCount}`);
+    console.log(`   Category errors: ${categoryErrorCount}`);
+    console.log(`   Total errors: ${errorCount}`);
 
     if (dryRun) {
       console.log('\n💡 To execute the actual update, run: EXECUTE_UPDATE=true node scripts/updateCatalogosProducts.js');
