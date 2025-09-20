@@ -11,7 +11,7 @@ const CatalogosAdapter = require('./adapters/CatalogosAdapter');
 
 class Orchestrator {
     static async run(provider, io) {
-        const socket = io; // La instancia de socket.io
+        const socket = io; 
         let adapter;
 
         console.log(`[Orchestrator] Received request to sync provider: ${provider}`);
@@ -41,14 +41,12 @@ class Orchestrator {
                     return;
             }
 
-            // Si el adaptador se instanció correctamente, lo ejecutamos.
             if (adapter) {
                 await adapter.synchronize();
                 console.log(`[Orchestrator] Synchronization finished for ${provider}.`);
             }
 
         } catch (error) {
-            // Este catch robusto atrapará cualquier error que ocurra durante la instanciación o la sincronización.
             console.error(`[Orchestrator] A critical error occurred during the orchestration for ${provider}:`, error);
             if (socket) {
                  socket.emit('log', {

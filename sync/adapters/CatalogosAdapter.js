@@ -1,12 +1,14 @@
 /**
  * @file CatalogosAdapter.js
  * @description Adapter for Catalogos Promocionales API integration
- * @version 1.0.0
+ * @version 2.0.0
  */
 
 const axios = require('axios');
 const PersistenceService = require('../services/PersistenceService');
 const ImageService = require('../services/ImageService');
+const { Product, Category, Subcategory, ProductCategory, ProductSubcategory } = require('../../models/associations');
+const categoryMap = require('../mappings/catalogos_category_map.json');
 
 // Configuration constants
 const CONFIG = {
@@ -178,34 +180,85 @@ class CatalogosAdapter {
     }
 
     /**
-     * Generates product title from SEO keywords and reference
+     * Generates product title from description and reference (improved logic)
      * @param {Object} productData - Product data
      * @param {string} categoryName - Category name for fallback
      * @returns {string} Generated title
      */
     generateTitle(productData, categoryName = '') {
         const reference = productData.referencia || 'UNKNOWN';
-        const keywords = productData.palabrasClaveSeo || '';
+        const description = productData.descripcionProducto || '';
         
-        if (keywords) {
-            // Tomar la primera palabra clave (después de la referencia)
-            const keywordParts = keywords.split(',').map(k => k.trim());
-            if (keywordParts.length > 1) {
-                const firstKeyword = keywordParts[1].trim();
-                // Capitalizar primera letra
-                const capitalizedKeyword = firstKeyword.charAt(0).toUpperCase() + firstKeyword.slice(1).toLowerCase();
-                return `${capitalizedKeyword} ${reference}`;
+        if (!description || !reference) {
+            return reference || 'Sin título';
+        }
+
+        // Clean description and extract keywords
+        const cleanDesc = description
+            .replace(/<[^>]*>/g, '') // Remove HTML tags
+            .replace(/&[a-zA-Z0-9#]+;/g, ' ') // Remove HTML entities
+            .replace(/\s+/g, ' ') // Normalize whitespace
+            .trim();
+
+        // Extract meaningful words (exclude common words)
+        const commonWords = ['con', 'de', 'la', 'el', 'en', 'para', 'por', 'del', 'las', 'los', 'un', 'una', 'y', 'o', 'a', 'cm', 'mm', 'pulgadas', 'medidas', 'marca', 'screen', 'complejo'];
+        
+        const words = cleanDesc
+            .toLowerCase()
+            .split(/\s+/)
+            .filter(word => 
+                word.length > 2 && 
+                !commonWords.includes(word) &&
+                !/^\d+$/.test(word) // Exclude pure numbers
+            )
+            .slice(0, 3); // Take first 3 meaningful words
+
+        // Capitalize first letter of each word
+        const capitalizedWords = words.map(word => 
+            word.charAt(0).toUpperCase() + word.slice(1)
+        );
+
+        // Combine reference with keywords
+        if (capitalizedWords.length > 0) {
+            return `${reference} ${capitalizedWords.join(' ')}`;
+        }
+        
+        return reference;
+    }
+
+    /**
+     * Maps category name to internal taxonomy using category map
+     * @param {string} categoryName - Category name from API
+     * @returns {Object} Mapped category with targetCategory and targetSubcategory
+     */
+    mapCategory(categoryName) {
+        if (!categoryName) {
+            return { targetCategory: 'NUEVOS PRODUCTOS', targetSubcategory: 'Todos' };
+        }
+
+        // Try exact match first
+        if (categoryMap[categoryName]) {
+            return categoryMap[categoryName];
+        }
+
+        // Try case-insensitive match
+        const lowerCategoryName = categoryName.toLowerCase();
+        for (const [key, value] of Object.entries(categoryMap)) {
+            if (key.toLowerCase() === lowerCategoryName) {
+                return value;
             }
         }
-        
-        // Fallback: categoría + referencia
-        if (categoryName) {
-            const cleanCategory = categoryName.replace(/[^a-zA-Z0-9\s]/g, '').trim();
-            return `${cleanCategory} ${reference}`;
+
+        // Try partial match
+        for (const [key, value] of Object.entries(categoryMap)) {
+            if (key.toLowerCase().includes(lowerCategoryName) || lowerCategoryName.includes(key.toLowerCase())) {
+                return value;
+            }
         }
-        
-        // Final fallback: solo la referencia
-        return reference;
+
+        // Default fallback
+        this.log(`No category mapping found for: ${categoryName}`, CONFIG.LOGGING.LEVELS.WARN);
+        return { targetCategory: 'NUEVOS PRODUCTOS', targetSubcategory: 'Todos' };
     }
 
     /**
@@ -309,13 +362,13 @@ class CatalogosAdapter {
      * @param {Object} productData - Raw product data
      * @param {Object} productDetails - Detailed product information
      * @param {Object} stockData - Stock information
-     * @param {string} categoryName - Category name for title fallback
+     * @param {string} categoryName - Category name for mapping
      * @returns {Object} Transformed product data
      */
     transform(productData, productDetails = null, stockData = null, categoryName = '') {
         const details = productDetails || productData;
         
-        // Generar título: primera palabra clave capitalizada + referencia
+        // Generate title using improved logic
         const title = this.generateTitle(details, categoryName);
         
         const canonicalProduct = {
@@ -329,8 +382,8 @@ class CatalogosAdapter {
             variations: this.extractVariations(details, stockData)
         };
 
-        // Extract category information
-        const categoryNames = this.extractCategories(productData, details);
+        // Map category using category map
+        const categoryMapping = this.mapCategory(categoryName);
 
         // Extract image URLs
         const imageUrls = this.extractImageUrls(details);
@@ -338,7 +391,7 @@ class CatalogosAdapter {
         return {
             canonicalProduct,
             rawImages: imageUrls,
-            categoryNames
+            categoryMapping
         };
     }
 
@@ -398,27 +451,6 @@ class CatalogosAdapter {
     }
 
     /**
-     * Extracts category names from product data
-     * @param {Object} productData - Product data
-     * @param {Object} productDetails - Product details
-     * @returns {Array} Category names
-     */
-    extractCategories(productData, productDetails) {
-        const categoryNames = [];
-        
-        // Add category from product data if available
-        if (productData.idCategoria) {
-            categoryNames.push(`Categoria_${productData.idCategoria}`);
-        }
-        
-        if (productDetails && productDetails.idCategoria) {
-            categoryNames.push(`Categoria_${productDetails.idCategoria}`);
-        }
-        
-        return categoryNames;
-    }
-
-    /**
      * Extracts image URLs from product data
      * @param {Object} productData - Product data
      * @returns {Array} Image URLs
@@ -471,6 +503,65 @@ class CatalogosAdapter {
     }
 
     /**
+     * Updates product categories in database
+     * @param {Object} product - Product object
+     * @param {Object} categoryMapping - Category mapping result
+     * @returns {Promise<boolean>} Success status
+     */
+    async updateProductCategories(product, categoryMapping) {
+        try {
+            // Find category by name
+            const category = await Category.findOne({
+                where: { name: categoryMapping.targetCategory }
+            });
+
+            if (!category) {
+                this.log(`Category "${categoryMapping.targetCategory}" not found`, CONFIG.LOGGING.LEVELS.WARN);
+                return false;
+            }
+
+            // Find subcategory by name and categoryId
+            const subcategory = await Subcategory.findOne({
+                where: { 
+                    name: categoryMapping.targetSubcategory,
+                    categoryId: category.id 
+                }
+            });
+
+            if (!subcategory) {
+                this.log(`Subcategory "${categoryMapping.targetSubcategory}" not found`, CONFIG.LOGGING.LEVELS.WARN);
+                return false;
+            }
+
+            // Remove existing category associations
+            await ProductCategory.destroy({
+                where: { ProductId: product.id }
+            });
+
+            await ProductSubcategory.destroy({
+                where: { ProductId: product.id }
+            });
+
+            // Add new category associations
+            await ProductCategory.create({
+                ProductId: product.id,
+                CategoryId: category.id
+            });
+
+            await ProductSubcategory.create({
+                ProductId: product.id,
+                SubcategoryId: subcategory.id
+            });
+
+            return true;
+
+        } catch (error) {
+            this.log(`Error updating categories: ${error.message}`, CONFIG.LOGGING.LEVELS.ERROR);
+            return false;
+        }
+    }
+
+    /**
      * Processes a single product
      * @param {Object} productData - Product data
      * @param {Object} productDetails - Product details
@@ -491,7 +582,7 @@ class CatalogosAdapter {
             this.log(`Processing product ${index}/${total}: ${productData.referencia}`);
             
             // Transform product data
-            const { canonicalProduct, rawImages, categoryNames } = this.transform(productData, productDetails, stockData, categoryName);
+            const { canonicalProduct, rawImages, categoryMapping } = this.transform(productData, productDetails, stockData, categoryName);
             
             // Process images
             if (rawImages.length > 0) {
@@ -500,32 +591,42 @@ class CatalogosAdapter {
                 canonicalProduct.image_count = processedImageFiles.length;
             }
 
-            // FORCE UPDATE: Always update existing products
-            const unmappedCategories = new Set();
-            const { state } = await PersistenceService.findOrCreateAndUpdateProduct(
-                this.providerName,
-                canonicalProduct,
-                categoryNames,
-                this.taxonomyCache,
-                unmappedCategories
-            );
+            // Check if product exists
+            const existingProduct = await Product.findOne({
+                where: { 
+                    reference: canonicalProduct.reference,
+                    warehouse: 'Catalogos Promocionales'
+                }
+            });
 
-            // Update summary (always count as updated for now)
-            this.summary.updated++;
-
-            // Log unmapped categories
-            if (unmappedCategories.size > 0) {
-                this.log(
-                    `Unmapped categories for ${productData.referencia}`,
-                    CONFIG.LOGGING.LEVELS.WARN,
-                    { categories: Array.from(unmappedCategories) }
+            if (existingProduct) {
+                await existingProduct.update({
+                    price: canonicalProduct.price,
+                    variations: canonicalProduct.variations 
+                });
+                
+                await this.updateProductCategories(existingProduct, categoryMapping);
+                
+                this.summary.updated++;
+                this.log(`Updated: ${canonicalProduct.reference} - ${canonicalProduct.title}`, CONFIG.LOGGING.LEVELS.INFO);
+            } else {
+                const unmappedCategories = new Set();
+                const { state } = await PersistenceService.findOrCreateAndUpdateProduct(
+                    this.providerName,
+                    canonicalProduct,
+                    [categoryMapping.targetCategory, categoryMapping.targetSubcategory],
+                    this.taxonomyCache,
+                    unmappedCategories
                 );
+                
+                if (state === 'created') {
+                    this.summary.created++;
+                } else {
+                    this.summary.updated++;
+                }
+                
+                this.log(`Created: ${canonicalProduct.reference} - ${canonicalProduct.title}`, CONFIG.LOGGING.LEVELS.INFO);
             }
-
-            this.log(
-                `Updated: ${canonicalProduct.reference} - ${canonicalProduct.title}`,
-                CONFIG.LOGGING.LEVELS.INFO
-            );
 
             return true;
             
