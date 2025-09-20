@@ -11,6 +11,7 @@ const decorateWithInventory = require('../utils/inventoryDecorator');
 const decoratePromoOpcion = require('../utils/promoOpcionDecorator');
 const { parseCOPString } = require('../utils/priceHelpers');
 const { shuffleArray } = require('../utils/arrayUtils');
+const { buildSynonymSearchConditions } = require('../utils/synonymUtils');
 
 const productAttributes = [
   'id', 'title', 'reference', 'description', 'variations', 'price',
@@ -71,13 +72,7 @@ const searchProducts = async (req, res) => {
   const isAuthenticated = !!req.user;
   try {
     let initialProducts = await Product.findAll({
-      where: {
-        [Op.or]: [
-          { title: { [Op.iLike]: `%${query}%` } },
-          { reference: { [Op.iLike]: `%${query}%` } },
-          { description: { [Op.iLike]: `%${query}%` } },
-        ],
-      },
+      where: buildSynonymSearchConditions(query),
       attributes: productAttributes,
     });
     let products = await Promise.all(initialProducts.map((p) => applyDecorators(p, isAuthenticated)));
@@ -107,17 +102,11 @@ const getAllProducts = async (req, res) => {
     };
     
     if (search && search.trim().length > 0) {
-      const terms = search.trim().split(/\s+/);
-      queryOptions.where = {
-        [Op.and]: terms.map((word) => ({
-          [Op.or]: [
-            { title: { [Op.iLike]: `%${word}%` } },
-            { reference: { [Op.iLike]: `%${word}%` } },
-            { description: { [Op.iLike]: `%${word}%` } },
-          ],
-        })),
-      };
-      const rows = await Product.findAll(queryOptions);
+      const rows = await Product.findAll({
+        where: buildSynonymSearchConditions(search),
+        attributes: productAttributes,
+        include: includeTaxonomy,
+      });
       let products = await Promise.all(rows.map((p) => applyDecorators(p, isAuthenticated)));
       return res.json({ products, totalPages: 1, currentPage: 1, totalCount: products.length });
     }
