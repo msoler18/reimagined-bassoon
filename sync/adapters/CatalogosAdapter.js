@@ -271,7 +271,6 @@ class CatalogosAdapter {
             variations: this.extractVariations(details)
         };
 
-        // Extract category information
         const categoryNames = this.extractCategories(productData, details);
 
         // Extract image URLs
