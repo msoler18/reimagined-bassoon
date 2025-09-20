@@ -6,10 +6,11 @@ const Subcategory = require('../models/Subcategory');
 const ProductCategory = require('../models/ProductCategory');
 const ProductSubcategory = require('../models/ProductSubcategory');
 
-const { decorateWithPrices } = require('../utils/priceDecorator'); // Ahora es una función async
+const { decorateWithPrices } = require('../utils/priceDecorator'); 
 const decorateWithInventory = require('../utils/inventoryDecorator');
 const decoratePromoOpcion = require('../utils/promoOpcionDecorator');
 const { parseCOPString } = require('../utils/priceHelpers');
+const { shuffleArray } = require('../utils/arrayUtils');
 
 const productAttributes = [
   'id', 'title', 'reference', 'description', 'variations', 'price',
@@ -21,13 +22,11 @@ const includeTaxonomy = [
   { model: Subcategory, through: ProductSubcategory, attributes: ['name', 'slug'] },
 ];
 
-// <-- CAMBIO: La función ahora es async para poder usar 'await'
 const applyDecorators = async (product, isAuthenticated) => {
   let p = decorateWithInventory(product);
   p = decoratePromoOpcion(p);
-  // Solo aplicamos el decorador de precios si el usuario está autenticado
   if (isAuthenticated) {
-    p = await decorateWithPrices(p); // <-- Usamos await
+    p = await decorateWithPrices(p); 
   }
   return p;
 };
@@ -40,7 +39,6 @@ const getRandomProducts = async (req, res) => {
       order: sequelize.literal('random()'),
       limit: 18,
     });
-    // <-- CAMBIO: Usar Promise.all para los decoradores asíncronos
     const products = await Promise.all(initialProducts.map((p) => applyDecorators(p, isAuthenticated)));
     res.json(products);
   } catch (err) {
@@ -60,7 +58,6 @@ const getProductBySlug = async (req, res) => {
     });
     if (!product) return res.status(404).json({ message: 'Product not found' });
     
-    // <-- CAMBIO: La llamada al decorador ahora es directa y con await
     product = await applyDecorators(product, isAuthenticated);
     res.json(product);
   } catch (err) {
@@ -83,7 +80,6 @@ const searchProducts = async (req, res) => {
       },
       attributes: productAttributes,
     });
-    // <-- CAMBIO: Usar Promise.all para los decoradores asíncronos
     let products = await Promise.all(initialProducts.map((p) => applyDecorators(p, isAuthenticated)));
     
     if (parseInt(limit, 10) > 0) {
@@ -101,13 +97,15 @@ const getAllProducts = async (req, res) => {
     const { page = 1, limit = 10, order = '', priceMin, priceMax, variations, search } = req.query;
     const isAuthenticated = !!req.user;
 
+    const highPriorityWarehouses = ['CDO', 'Marpico', 'Promopcion', 'Catalogos Promocionales'];
+    const lowPriorityWarehouses = ['Boton Promo'];
+
     const queryOptions = {
       attributes: productAttributes,
       include: includeTaxonomy,
       order: order ? [[order, 'ASC']] : [],
     };
     
-    // El caso de búsqueda es especial porque no se pagina en la BD
     if (search && search.trim().length > 0) {
       const terms = search.trim().split(/\s+/);
       queryOptions.where = {
@@ -120,26 +118,48 @@ const getAllProducts = async (req, res) => {
         })),
       };
       const rows = await Product.findAll(queryOptions);
-      // <-- CAMBIO: Usar Promise.all para los decoradores asíncronos
       let products = await Promise.all(rows.map((p) => applyDecorators(p, isAuthenticated)));
       return res.json({ products, totalPages: 1, currentPage: 1, totalCount: products.length });
     }
 
-    // Traer todos los productos para filtrar en memoria
     const rows = await Product.findAll(queryOptions);
-    // <-- CAMBIO: Usar Promise.all para los decoradores asíncronos
     let products = await Promise.all(rows.map((p) => applyDecorators(p, isAuthenticated)));
 
-    // El filtrado por precio ahora usa los precios ya decorados
+    const shuffledWarehouses = shuffleArray(highPriorityWarehouses);
+
+    const productsByWarehouse = {};
+    products.forEach(product => {
+      if (!productsByWarehouse[product.warehouse]) {
+        productsByWarehouse[product.warehouse] = [];
+      }
+      productsByWarehouse[product.warehouse].push(product);
+    });
+
+    const prioritizedProducts = [];
+
+    shuffledWarehouses.forEach(warehouse => {
+      if (productsByWarehouse[warehouse]) {
+        const shuffledProducts = shuffleArray(productsByWarehouse[warehouse]);
+        prioritizedProducts.push(...shuffledProducts);
+      }
+    });
+
+    lowPriorityWarehouses.forEach(warehouse => {
+      if (productsByWarehouse[warehouse]) {
+        const shuffledProducts = shuffleArray(productsByWarehouse[warehouse]);
+        prioritizedProducts.push(...shuffledProducts);
+      }
+    });
+
     if (isAuthenticated && (priceMin != null || priceMax != null)) {
       const min = parseInt(priceMin, 10) || 0;
       const max = parseInt(priceMax, 10) || Number.MAX_SAFE_INTEGER;
-      products = products.filter((p) => {
-        // Usamos el `publicPrice` que ya fue calculado y está formateado.
-        // Lo parseamos de nuevo para la comparación numérica.
+      products = prioritizedProducts.filter((p) => {
         const num = parseCOPString(p.publicPrice || '0');
         return num >= min && num <= max;
       });
+    } else {
+      products = prioritizedProducts;
     }
 
     if (variations) {
@@ -175,7 +195,6 @@ const getDealProducts = async (req, res) => {
       include: includeTaxonomy,
       order: [['id', 'ASC']],
     });
-    // <-- CAMBIO: Usar Promise.all para los decoradores asíncronos
     const products = await Promise.all(rows.map(p => applyDecorators(p, isAuthenticated)));
     return res.json(products);
   } catch (err) {
@@ -184,9 +203,7 @@ const getDealProducts = async (req, res) => {
   }
 };
 
-// estimateProduct no usa decoradores, se queda igual
 const estimateProduct = async (req, res) => {
-    // ...
 };
 
 module.exports = {
