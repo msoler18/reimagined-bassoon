@@ -9,18 +9,22 @@ const path = require('path');
 
 class CatalogosCategoryMapper {
     constructor() {
-        this.api = axios.create({
-            baseURL: 'https://api.cataprom.com/rest',
-            timeout: 30000,
-            proxy: {
-                host: 'velodrome.usefixie.com',
-                port: 80,
-                auth: {
-                    username: 'fixie',
-                    password: 'q2YY3rLKRgQtngg'
-                }
-            }
-        });
+      this.api = axios.create({
+          baseURL: 'https://api.cataprom.com/rest',
+          timeout: 30000,
+          proxy: {
+              protocol: 'http',
+              host: 'velodrome.usefixie.com',
+              port: 80,
+              auth: {
+                  username: 'fixie',
+                  password: 'q2YY3rLKRgQtngg'
+              }
+          },
+          httpsAgent: new (require('https').Agent)({
+              rejectUnauthorized: false
+          })
+      });
     }
 
     async fetchCategories() {
