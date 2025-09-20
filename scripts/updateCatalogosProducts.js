@@ -59,7 +59,7 @@ const generateTitle = (description, reference) => {
  */
 const mapToCategory = (description, categoryMap) => {
   if (!description || !categoryMap) {
-    return { targetCategory: 'VARIEDADES', targetSubcategory: 'Todos' };
+    return { targetCategory: 'NUEVOS PRODUCTOS', targetSubcategory: 'Todos' };
   }
 
   const cleanDesc = description.toLowerCase();
@@ -72,12 +72,14 @@ const mapToCategory = (description, categoryMap) => {
     const hasMatch = keyWords.some(word => cleanDesc.includes(word));
     
     if (hasMatch) {
+      console.log(`    🎯 Found match: "${key}" -> ${mapping.targetCategory} > ${mapping.targetSubcategory}`);
       return mapping;
     }
   }
   
-  // Default fallback
-  return categoryMap.Default || { targetCategory: 'VARIEDADES', targetSubcategory: 'Todos' };
+  // Default fallback - CORREGIDO: Usar NUEVOS PRODUCTOS en lugar de VARIEDADES
+  console.log(`    🔄 No specific match found, using default: NUEVOS PRODUCTOS > Todos`);
+  return { targetCategory: 'NUEVOS PRODUCTOS', targetSubcategory: 'Todos' };
 };
 
 /**
@@ -112,22 +114,22 @@ const updateProductCategories = async (product, categoryMapping) => {
 
     // Remove existing category associations
     await ProductCategory.destroy({
-      where: { ProductId: product.id }  // ✅ CORREGIDO: ProductId con mayúscula
+      where: { ProductId: product.id }
     });
 
     await ProductSubcategory.destroy({
-      where: { ProductId: product.id }  // ✅ CORREGIDO: ProductId con mayúscula
+      where: { ProductId: product.id }
     });
 
     // Add new category associations
     await ProductCategory.create({
-      ProductId: product.id,      // ✅ CORREGIDO: ProductId con mayúscula
-      CategoryId: category.id     // ✅ CORREGIDO: CategoryId con mayúscula
+      ProductId: product.id,
+      CategoryId: category.id
     });
 
     await ProductSubcategory.create({
-      ProductId: product.id,        // ✅ CORREGIDO: ProductId con mayúscula
-      SubcategoryId: subcategory.id // ✅ CORREGIDO: SubcategoryId con mayúscula
+      ProductId: product.id,
+      SubcategoryId: subcategory.id
     });
 
     console.log(`    ✅ Categories updated: ${categoryMapping.targetCategory} > ${categoryMapping.targetSubcategory}`);
