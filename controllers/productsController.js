@@ -99,9 +99,6 @@ const getAllProducts = async (req, res) => {
     const { page = 1, limit = 10, order = '', priceMin, priceMax, variations, search } = req.query;
     const isAuthenticated = !!req.user;
 
-    const highPriorityWarehouses = ['CDO', 'Marpico', 'Promopcion', 'Catalogos Promocionales'];
-    const lowPriorityWarehouses = ['Boton Promo'];
-
     const queryOptions = {
       attributes: productAttributes,
       include: includeTaxonomy,
@@ -118,44 +115,20 @@ const getAllProducts = async (req, res) => {
       return res.json({ products, totalPages: 1, currentPage: 1, totalCount: products.length });
     }
 
-    const rows = await Product.findAll(queryOptions);
+    const { count, rows } = await Product.findAndCountAll({
+      ...queryOptions,
+      limit: parseInt(limit, 10),
+      offset: (parseInt(page, 10) - 1) * parseInt(limit, 10)
+    });
     let products = await Promise.all(rows.map((p) => applyDecorators(p, isAuthenticated)));
-
-    const shuffledWarehouses = shuffleArray(highPriorityWarehouses);
-
-    const productsByWarehouse = {};
-    products.forEach(product => {
-      if (!productsByWarehouse[product.warehouse]) {
-        productsByWarehouse[product.warehouse] = [];
-      }
-      productsByWarehouse[product.warehouse].push(product);
-    });
-
-    const prioritizedProducts = [];
-
-    shuffledWarehouses.forEach(warehouse => {
-      if (productsByWarehouse[warehouse]) {
-        const shuffledProducts = shuffleArray(productsByWarehouse[warehouse]);
-        prioritizedProducts.push(...shuffledProducts);
-      }
-    });
-
-    lowPriorityWarehouses.forEach(warehouse => {
-      if (productsByWarehouse[warehouse]) {
-        const shuffledProducts = shuffleArray(productsByWarehouse[warehouse]);
-        prioritizedProducts.push(...shuffledProducts);
-      }
-    });
 
     if (isAuthenticated && (priceMin != null || priceMax != null)) {
       const min = parseInt(priceMin, 10) || 0;
       const max = parseInt(priceMax, 10) || Number.MAX_SAFE_INTEGER;
-      products = prioritizedProducts.filter((p) => {
+      products = products.filter((p) => {
         const num = parseCOPString(p.publicPrice || '0');
         return num >= min && num <= max;
       });
-    } else {
-      products = prioritizedProducts;
     }
 
     if (variations) {
@@ -168,14 +141,11 @@ const getAllProducts = async (req, res) => {
       });
     }
 
-    const total = products.length;
+    const total = count; 
     const totalPages = Math.ceil(total / limit);
     const currentPage = Math.max(parseInt(page, 10), 1);
-    const start = (currentPage - 1) * limit;
-    const end = start + parseInt(limit, 10);
-    const paginated = products.slice(start, end);
 
-    return res.json({ products: paginated, totalPages, currentPage, totalCount: total });
+    return res.json({ products: products, totalPages, currentPage, totalCount: total });
   } catch (err) {
     console.error('Error fetching all products with filters:', err);
     res.status(500).json({ message: 'Error fetching products' });

@@ -47,18 +47,17 @@ const expandSearchTerms = (searchQuery) => {
 };
 
 /**
- * Build Sequelize search conditions with synonyms
- * @param {string} searchQuery - Original search query
+ * Build basic search conditions for products
+ * @param {string} searchQuery - Search query
  * @returns {Object} Sequelize where conditions
  */
 const buildSynonymSearchConditions = (searchQuery) => {
-  const expandedTerms = expandSearchTerms(searchQuery);
+  const terms = searchQuery.toLowerCase().trim().split(/\s+/);
   
   return {
-    [Op.or]: expandedTerms.map(term => [
+    [Op.or]: terms.map(term => [
       { title: { [Op.iLike]: `%${term}%` } },
-      { reference: { [Op.iLike]: `%${term}%` } },
-      { description: { [Op.iLike]: `%${term}%` } }
+      { reference: { [Op.iLike]: `%${term}%` } }
     ]).flat()
   };
 };
