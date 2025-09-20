@@ -1,0 +1,766 @@
+{
+  "Bolígrafos": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Todos"
+  },
+  "Default": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Todos"
+  },
+  "Saldos": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Todos"
+  },
+  "Marca Lexon": {
+    "targetCategory": "MARCAS EXCLUSIVAS",
+    "targetSubcategory": "Lexon"
+  },
+  "Marca Ecopromo": {
+    "targetCategory": "MARCAS EXCLUSIVAS",
+    "targetSubcategory": "Ecopromo"
+  },
+  "Marca Xindao": {
+    "targetCategory": "MARCAS EXCLUSIVAS",
+    "targetSubcategory": "Xindao"
+  },
+  "Marca Chili": {
+    "targetCategory": "MARCAS EXCLUSIVAS",
+    "targetSubcategory": "Chili"
+  },
+  "Marca Callaway": {
+    "targetCategory": "MARCAS EXCLUSIVAS",
+    "targetSubcategory": "Callaway"
+  },
+  "Marca Rastal": {
+    "targetCategory": "MARCAS EXCLUSIVAS",
+    "targetSubcategory": "Rastal"
+  },
+  "Marca Rainpro": {
+    "targetCategory": "MARCAS EXCLUSIVAS",
+    "targetSubcategory": "Rainpro"
+  },
+  "Saldos - Boligrafos": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Todos"
+  },
+  "Saldos - Memorias USB": {
+    "targetCategory": "MEMORIAS USB",
+    "targetSubcategory": "Todos"
+  },
+  "Maletines": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Todos"
+  },
+  "Producción nacional": {
+    "targetCategory": "PRODUCCIÓN NACIONAL",
+    "targetSubcategory": "Todos"
+  },
+  "Golf": {
+    "targetCategory": "GOLF",
+    "targetSubcategory": "Todos"
+  },
+  "Tecnología": {
+    "targetCategory": "TECNOLOGÍA",
+    "targetSubcategory": "Todos"
+  },
+  "Fondue": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Fondue"
+  },
+  "Marca Gildan": {
+    "targetCategory": "MARCAS EXCLUSIVAS",
+    "targetSubcategory": "Gildan"
+  },
+  "Marca Swisspeak": {
+    "targetCategory": "MARCAS EXCLUSIVAS",
+    "targetSubcategory": "Swisspeak"
+  },
+  "Marca Boompods": {
+    "targetCategory": "MARCAS EXCLUSIVAS",
+    "targetSubcategory": "Boompods"
+  },
+  "Antiestres": {
+    "targetCategory": "ANTIESTRES",
+    "targetSubcategory": "Todos"
+  },
+  "Articulos Escritura": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Todos"
+  },
+  "Boligrafo con resaltador": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Bolígrafo con resaltador"
+  },
+  "Ecologicos": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Ecológicos"
+  },
+  "Estuches bolilgrafos": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Estuches Bolígrafos"
+  },
+  "lapices": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Lápices"
+  },
+  "articulos escritura metalicos": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Metálicos"
+  },
+  "Metalicos con Stylus": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Metálicos con stylus"
+  },
+  "articulos escritura plasticos": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Plásticos"
+  },
+  "plasticos con stylus": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Plásticos con stylus"
+  },
+  "Portaminas": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Portaminas"
+  },
+  "Resaltadores": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Resaltadores"
+  },
+  "Automovil": {
+    "targetCategory": "AUTOMÓVIL",
+    "targetSubcategory": "Todos"
+  },
+  "Bar y Vino": {
+    "targetCategory": "BAR Y VINO",
+    "targetSubcategory": "Todos"
+  },
+  "12 digitos": {
+    "targetCategory": "CALCULADORAS",
+    "targetSubcategory": "Todos"
+  },
+  "Calculadoras plasticas": {
+    "targetCategory": "CALCULADORAS",
+    "targetSubcategory": "Todos"
+  },
+  "Tabla con calculadora": {
+    "targetCategory": "CALCULADORAS",
+    "targetSubcategory": "Todos"
+  },
+  "Confecciones busos": {
+    "targetCategory": "CONFECCIONES",
+    "targetSubcategory": "Busos"
+  },
+  "confecciones camiseta polo": {
+    "targetCategory": "CONFECCIONES",
+    "targetSubcategory": "Camiseta Polo (Nacional - Gildan)"
+  },
+  "Confecciones camiseta t-shirt": {
+    "targetCategory": "CONFECCIONES",
+    "targetSubcategory": "Camiseta T-Shirt (Nacional - Gildan)"
+  },
+  "Confecciones chaquetas": {
+    "targetCategory": "CONFECCIONES",
+    "targetSubcategory": "Chaquetas (Nacional - Gildan)"
+  },
+  "Confecciones Comprimidos": {
+    "targetCategory": "CONFECCIONES",
+    "targetSubcategory": "Comprimidos"
+  },
+  "Confecciones gorras": {
+    "targetCategory": "CONFECCIONES",
+    "targetSubcategory": "Gorras"
+  },
+  "Confecciones toallas": {
+    "targetCategory": "CONFECCIONES",
+    "targetSubcategory": "Toallas"
+  },
+  "Cuidado personal-": {
+    "targetCategory": "PHARMA Y CUIDADO PERSONAL ",
+    "targetSubcategory": "Todos"
+  },
+  "Gel y liquidos antibacteriales": {
+    "targetCategory": "PHARMA Y CUIDADO PERSONAL ",
+    "targetSubcategory": "Gel y líquidos antibacteriales"
+  },
+  "Masajeadores": {
+    "targetCategory": "PHARMA Y CUIDADO PERSONAL ",
+    "targetSubcategory": "Masajeadores"
+  },
+  "Mentas": {
+    "targetCategory": "PHARMA Y CUIDADO PERSONAL ",
+    "targetSubcategory": "Mentas"
+  },
+  "Pastilleros": {
+    "targetCategory": "PHARMA Y CUIDADO PERSONAL ",
+    "targetSubcategory": "Pastilleros"
+  },
+  "Protectores solares": {
+    "targetCategory": "PHARMA Y CUIDADO PERSONAL ",
+    "targetSubcategory": "Protectores Solares"
+  },
+  "Ecologia": {
+    "targetCategory": "ECOLOGÍA (ECOPROMO)",
+    "targetSubcategory": "Todos"
+  },
+  "Golf - accesorios": {
+    "targetCategory": "GOLF",
+    "targetSubcategory": "Accesorios"
+  },
+  "Golf - bolas": {
+    "targetCategory": "GOLF",
+    "targetSubcategory": "Bolas"
+  },
+  "Golf - Camisetas": {
+    "targetCategory": "GOLF",
+    "targetSubcategory": "Camisetas"
+  },
+  "Golf - Gorras": {
+    "targetCategory": "GOLF",
+    "targetSubcategory": "Gorras"
+  },
+  "Golf - impermeables": {
+    "targetCategory": "GOLF",
+    "targetSubcategory": "Impermeables"
+  },
+  "Golf - Paraguas": {
+    "targetCategory": "GOLF",
+    "targetSubcategory": "Paraguas"
+  },
+  "Golf - tees": {
+    "targetCategory": "GOLF",
+    "targetSubcategory": "Tees"
+  },
+  "Gorras": {
+    "targetCategory": "GORRAS",
+    "targetSubcategory": "Todos"
+  },
+  "Herramientes - automovil": {
+    "targetCategory": "HERRAMIENTAS",
+    "targetSubcategory": "Automóvil"
+  },
+  "herramientas - Candados": {
+    "targetCategory": "HERRAMIENTAS",
+    "targetSubcategory": "Candados"
+  },
+  "Herramientero con linterna": {
+    "targetCategory": "HERRAMIENTAS",
+    "targetSubcategory": "Herramientero con Linterna"
+  },
+  "herramientas - metros": {
+    "targetCategory": "HERRAMIENTAS",
+    "targetSubcategory": "Metros"
+  },
+  "Herramientas - multiusos": {
+    "targetCategory": "HERRAMIENTAS",
+    "targetSubcategory": "Multiusos"
+  },
+  "Set herramientas": {
+    "targetCategory": "HERRAMIENTAS",
+    "targetSubcategory": "Set Herramientas"
+  },
+  "Articulos cocina": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Artículos Cocina"
+  },
+  "Articulos hogar": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Artículos Hogar"
+  },
+  "Articulos para vinos": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Artículos para Vinos"
+  },
+  "Hogar -bar": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Bar"
+  },
+  "hogar - cobijas": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Cobijas"
+  },
+  "Contenedores y portacomidas": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Contenedores y Portacomidas"
+  },
+  "Destapadores": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Destapadores"
+  },
+  "Set de BBBQ": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Set de BBQ"
+  },
+  "Set de quesos": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Set de Quesos"
+  },
+  "Hogar - produccion nacional": {
+    "targetCategory": "HOGAR",
+    "targetSubcategory": "Produccion Nacional"
+  },
+  "Linternas ecologicas": {
+    "targetCategory": "ILUMINACIÓN",
+    "targetSubcategory": "Todos"
+  },
+  "Linternas llavero": {
+    "targetCategory": "ILUMINACIÓN",
+    "targetSubcategory": "Linternas LLavero"
+  },
+  "Iluminacion - metalicas": {
+    "targetCategory": "ILUMINACIÓN",
+    "targetSubcategory": "Metálicas"
+  },
+  "Iluminacion - Plasticas": {
+    "targetCategory": "ILUMINACIÓN",
+    "targetSubcategory": "Plásticas"
+  },
+  "Infantil": {
+    "targetCategory": "INFANTIL",
+    "targetSubcategory": "Todos"
+  },
+  "Juegos . produccion nacional": {
+    "targetCategory": "JUEGOS & ENTRETENIMIENTO",
+    "targetSubcategory": "Producción Nacional"
+  },
+  "Con destapador": {
+    "targetCategory": "LLAVEROS",
+    "targetSubcategory": "Con Destapador"
+  },
+  "Con luz": {
+    "targetCategory": "LLAVEROS",
+    "targetSubcategory": "Con Luz"
+  },
+  "llaveros - especiales": {
+    "targetCategory": "LLAVEROS",
+    "targetSubcategory": "Especiales"
+  },
+  "llaveros - metalicos": {
+    "targetCategory": "LLAVEROS",
+    "targetSubcategory": "Metálicos"
+  },
+  "llaveros - pito": {
+    "targetCategory": "LLAVEROS",
+    "targetSubcategory": "Pito"
+  },
+  "llaveros - portacartera": {
+    "targetCategory": "LLAVEROS",
+    "targetSubcategory": "Portacartera"
+  },
+  "llaveros - plasticos": {
+    "targetCategory": "LLAVEROS",
+    "targetSubcategory": "Plásticos"
+  },
+  "llaveros - produccion nacional": {
+    "targetCategory": "LLAVEROS",
+    "targetSubcategory": "Producción Nacional"
+  },
+  "Maletines - algodon": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Algodón"
+  },
+  "Maletines - cambrel": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Cambrel (No tejido)"
+  },
+  "Maletines - canguros": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Canguros"
+  },
+  "Maletines - ejecutivos": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Ejecutivos"
+  },
+  "Maletines deportivos": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Maletínes deportivos"
+  },
+  "Maletines - morral": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Morral (Backpack"
+  },
+  "Maletines - neveras": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Neveras (Cooler-bags)"
+  },
+  "Maletines - organizador viajes y portapasaporte": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Organizadores de viaje"
+  },
+  "maletines - organizadores de viajes": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Organizadores de viaje"
+  },
+  "Maletines - poliester": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Poliéster"
+  },
+  "Maletines - portapasaporte": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Portapasaporte"
+  },
+  "Maletines - trolley": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Trolley"
+  },
+  "Maletines - tulas deportivas": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Tulas Deportivas"
+  },
+  "Maletines - yute": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Yute"
+  },
+  "Maletines - produccion nacional": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Producción Nacional"
+  },
+  "Master line - llaveros": {
+    "targetCategory": "MASTER LINE",
+    "targetSubcategory": "Llaveros"
+  },
+  "Master line - portacarteras": {
+    "targetCategory": "MASTER LINE",
+    "targetSubcategory": "Portacarteras"
+  },
+  "Master line - Portamensajes": {
+    "targetCategory": "MASTER LINE",
+    "targetSubcategory": "Portamensajes"
+  },
+  "Master line - Portarjetas": {
+    "targetCategory": "MASTER LINE",
+    "targetSubcategory": "Portarjetas"
+  },
+  "Botilitos deportivos": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": "Botilitos Deportivos"
+  },
+  "Botilitos metalicos": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": "Botilitos Metálicos"
+  },
+  "Botilitos plasticos": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": "Botilitos Plásticos"
+  },
+  "Botilitos tritan y policarbonato": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": "Botilitos Tritan y Policarbonato"
+  },
+  "Mug ceramica": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": "Mug Cerámica"
+  },
+  "mug metalicos": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": "Mug Metálicos"
+  },
+  "mug plasticos": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": "Mug Plásticos"
+  },
+  "Mug sublimacion": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": "Mug Sublimación"
+  },
+  "Termos": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": "Termos"
+  },
+  "Vasos y copas": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": "Vasos y Copas"
+  },
+  "Mug - produccion nacional": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": "Producción Nacional"
+  },
+  "Articulos escritorio": {
+    "targetCategory": "OFICINA",
+    "targetSubcategory": "Artículos Escritorio"
+  },
+  "Oficina - ecologicos": {
+    "targetCategory": "OFICINA",
+    "targetSubcategory": "Ecológicos"
+  },
+  "libretas": {
+    "targetCategory": "OFICINA",
+    "targetSubcategory": "Libretas"
+  },
+  "Memo-stick": {
+    "targetCategory": "OFICINA",
+    "targetSubcategory": "Memo-stick"
+  },
+  "Mouse-pad": {
+    "targetCategory": "OFICINA",
+    "targetSubcategory": "Mouse-Pad"
+  },
+  "Oficina - portadocumentos y portafolios": {
+    "targetCategory": "OFICINA",
+    "targetSubcategory": "Portadocumentos y Portafolios"
+  },
+  "Portalapices": {
+    "targetCategory": "OFICINA",
+    "targetSubcategory": "Portalápices"
+  },
+  "Resaltadores": {
+    "targetCategory": "OFICINA",
+    "targetSubcategory": "Resaltadores"
+  },
+  "Stickies y sets": {
+    "targetCategory": "OFICINA",
+    "targetSubcategory": "Stickies y sets"
+  },
+  "Oficina - tarjeteros": {
+    "targetCategory": "OFICINA",
+    "targetSubcategory": "Tarjeteros"
+  },
+  "Oficina - Produccion nacional": {
+    "targetCategory": "OFICINA",
+    "targetSubcategory": "Producción Nacional"
+  },
+  "Paraguas - impermeables y ponchos": {
+    "targetCategory": "PARAGUAS E IMPERMEABLES",
+    "targetSubcategory": "Impermeables y ponchos"
+  },
+  "Paraguas - lujo": {
+    "targetCategory": "PARAGUAS E IMPERMEABLES",
+    "targetSubcategory": "lujo"
+  },
+  "Paraguas - mini 21 pulgadas": {
+    "targetCategory": "PARAGUAS E IMPERMEABLES",
+    "targetSubcategory": "Mini 21 Pulgadas"
+  },
+  "Paraguas - normales 23 a 30 pulgadas": {
+    "targetCategory": "PARAGUAS E IMPERMEABLES",
+    "targetSubcategory": "Normales 23 a 30 pulgadas"
+  },
+  "Relojes - mesa y escritorio": {
+    "targetCategory": "RELOJES",
+    "targetSubcategory": "Mesa y Escritorio"
+  },
+  "Reloj - pared": {
+    "targetCategory": "RELOJES",
+    "targetSubcategory": "Pared"
+  },
+  "Reloj - pulso": {
+    "targetCategory": "RELOJES",
+    "targetSubcategory": "Pulso"
+  },
+  "tecnologia - adaptadores": {
+    "targetCategory": "TECNOLOGÍA",
+    "targetSubcategory": "Adaptadores"
+  },
+  "Articulos smartphone tablet y computador": {
+    "targetCategory": "TECNOLOGÍA",
+    "targetSubcategory": "Artículos Smartphone, Tablet y Computador"
+  },
+  "tecnologia - audifonos": {
+    "targetCategory": "TECNOLOGÍA",
+    "targetSubcategory": "Audífonos"
+  },
+  "cargadores y pilas recargables": {
+    "targetCategory": "TECNOLOGÍA",
+    "targetSubcategory": "Cargadores y Pilas recargables"
+  },
+  "Organizador de cables": {
+    "targetCategory": "TECNOLOGÍA",
+    "targetSubcategory": "Organizadores de Cables"
+  },
+  "Tecnologia - recreacion y aventura": {
+    "targetCategory": "TECNOLOGÍA",
+    "targetSubcategory": "Recreación y Aventura"
+  },
+  "Speaker y parlantes": {
+    "targetCategory": "TECNOLOGÍA",
+    "targetSubcategory": "Speaker y parlantes"
+  },
+  "Tecnologia - USB memorias": {
+    "targetCategory": "TECNOLOGÍA",
+    "targetSubcategory": "USB Memorias"
+  },
+  "Tecnologia - produccion nacional": {
+    "targetCategory": "TECNOLOGÍA",
+    "targetSubcategory": "Produccion Nacional"
+  },
+  "memorias - boligrafos": {
+    "targetCategory": "MEMORIAS USB",
+    "targetSubcategory": "Bolígrafos"
+  },
+  "Memorias - metalicas": {
+    "targetCategory": "MEMORIAS USB",
+    "targetSubcategory": "Metálicas"
+  },
+  "Memorias - plasticas": {
+    "targetCategory": "MEMORIAS USB",
+    "targetSubcategory": "Plasticas"
+  },
+  "Variedades - alcancias": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Alcancías"
+  },
+  "Variedades - antiestres": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Antiestrés"
+  },
+  "Variedades - billeteras": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Billeteras"
+  },
+  "variedades - colores y lapices": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Colores y Lápices"
+  },
+  "Variedades - estuches y monederos": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Estuches y Monederos"
+  },
+  "Variedades - festejo": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Festejo"
+  },
+  "variedades - gafas": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Gafas"
+  },
+  "Variedades - portaretrato": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Portaretrato"
+  },
+  "Variedades - mouse pad": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Mouse Pad"
+  },
+  "Variedades - sillas": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Sillas"
+  },
+  "Variedades - ventiladores y abanicos": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Ventiladores y Abanicos"
+  },
+  "Variedades - viaje": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Viaje"
+  },
+  "Variedades - produccion nacional": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Produccion Nacional"
+  },
+  "Clip metalico": {
+    "targetCategory": "ARTÍCULOS DE ESCRITURA",
+    "targetSubcategory": "Clip Metalico"
+  },
+  "Manillas": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Manillas"
+  },
+  "Articulos reflectivos y de precaucion": {
+    "targetCategory": "ARTÍCULOS REFLECTIVOS Y DE PRECAUCIÓN",
+    "targetSubcategory": "Todos"
+  },
+  "Saldos - Maletines y Bolsos": {
+    "targetCategory": "MALETINES & BOLSOS",
+    "targetSubcategory": "Todos"
+  },
+  "Saldos - Tecnologia": {
+    "targetCategory": "TECNOLOGÍA",
+    "targetSubcategory": "Todos"
+  },
+  "Novedades": {
+    "targetCategory": "NUEVOS PRODUCTOS",
+    "targetSubcategory": "Todos"
+  },
+  "Saldos Marcas ": {
+    "targetCategory": "MARCAS EXCLUSIVAS",
+    "targetSubcategory": "Todos"
+  },
+  "Urban Travel": {
+    "targetCategory": "MARCAS EXCLUSIVAS",
+    "targetSubcategory": "Urban Travel"
+  },
+  "Marca TaylorMade": {
+    "targetCategory": "MARCAS EXCLUSIVAS",
+    "targetSubcategory": "TaylorMade"
+  },
+  "Deportes": {
+    "targetCategory": "DEPORTES",
+    "targetSubcategory": "Todos"
+  },
+  "Mop Toppers": {
+    "targetCategory": "MARCAS EXCLUSIVAS",
+    "targetSubcategory": "Moptoppers"
+  },
+  "Esenses": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Todos"
+  },
+  "Medicos": {
+    "targetCategory": "MÉDICOS & FARMACÉUTICOS",
+    "targetSubcategory": "Todos"
+  },
+  "Bicicleta": {
+    "targetCategory": "BICICLETA",
+    "targetSubcategory": "Todos"
+  },
+  "Marca STYB": {
+    "targetCategory": "MARCAS EXCLUSIVAS",
+    "targetSubcategory": "STYB"
+  },
+  "Grupo": {
+    "targetCategory": "VARIEDADES",
+    "targetSubcategory": "Todos"
+  },
+  "Productos 2020": {
+    "targetCategory": "NUEVOS PRODUCTOS",
+    "targetSubcategory": "Todos"
+  },
+  "EcoNature": {
+    "targetCategory": "ECO NATURE",
+    "targetSubcategory": "Todos"
+  },
+  "Fútbol": {
+    "targetCategory": "PRODUCTOS FÚTBOL",
+    "targetSubcategory": "Todos"
+  },
+  "ARTÍCULOS HOME OFFICE - TELETRABAJO": {
+    "targetCategory": "ARTÍCULOS HOME  OFFICE - TELETRABAJO",
+    "targetSubcategory": "Todos"
+  },
+  "ARTÍCULOS CUIDADO PERSONAL - COVID-19": {
+    "targetCategory": "ARTÍCULOS CUIDADO PERSONAL",
+    "targetSubcategory": "Todos"
+  },
+  "Esterilizadores": {
+    "targetCategory": "TECNOLOGÍA",
+    "targetSubcategory": "Esterilizadores"
+  },
+  "Productos 2021": {
+    "targetCategory": "NUEVOS PRODUCTOS",
+    "targetSubcategory": "Todos"
+  },
+  "Aislamiento Térmico (Vacuum)": {
+    "targetCategory": "MUGS, BOTILITOS, VASOS Y TERMOS",
+    "targetSubcategory": "Aislamiento Térmico (Vacuum)"
+  },
+  "Belleza": {
+    "targetCategory": "PHARMA Y CUIDADO PERSONAL ",
+    "targetSubcategory": "Belleza"
+  },
+  "Antimicrobianos": {
+    "targetCategory": "ANTIMICROBIANOS",
+    "targetSubcategory": "Todos"
+  },
+  "PLA (Ácido Poliláctico)": {
+    "targetCategory": "PLA (Ácido Poliláctico)",
+    "targetSubcategory": "Todos"
+  },
+  "Sanitized": {
+    "targetCategory": "SANITIZED",
+    "targetSubcategory": "Todos"
+  },
+  "PRODUCTOS BOMBA": {
+    "targetCategory": "NUEVOS PRODUCTOS",
+    "targetSubcategory": "Todos"
+  }
+}

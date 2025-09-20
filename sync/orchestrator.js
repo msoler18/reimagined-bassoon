@@ -7,6 +7,7 @@ const CdoAdapter = require('./adapters/CdoAdapter');
 const MarpicoAdapter = require('./adapters/MarpicoAdapter');
 const ShopifyAdapter = require('./adapters/ShopifyAdapter');
 const PromoopcionAdapter = require('./adapters/PromoopcionAdapter');
+const CatalogosAdapter = require('./adapters/CatalogosAdapter');
 
 class Orchestrator {
     static async run(provider, io) {
@@ -30,12 +31,8 @@ class Orchestrator {
                     adapter = new PromoopcionAdapter(socket);
                     break;
                 case 'catalogos':
-                    console.log('[Orchestrator] Catalogos adapter is not yet implemented.');
-                    if (socket) {
-                        socket.emit('log', { provider: 'Catalogos', message: 'Este proveedor aún no está implementado.', level: 'error', timestamp: new Date().toISOString() });
-                        socket.emit('summary', { provider: 'Catalogos', created: 0, updated: 0, skipped: 0, errors: 1, errorDetails: [{ error: 'Not implemented' }]});
-                    }
-                    return;
+                    adapter = new CatalogosAdapter(socket);
+                    break;
                 default:
                     console.error(`[Orchestrator] Unknown provider: ${provider}`);
                     if (socket) {

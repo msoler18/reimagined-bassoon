@@ -1,0 +1,599 @@
+/**
+ * @file CatalogosAdapter.js
+ * @description Adapter for Catalogos Promocionales API integration
+ * @version 1.0.0
+ */
+
+const axios = require('axios');
+const PersistenceService = require('../services/PersistenceService');
+const ImageService = require('../services/ImageService');
+
+// Configuration constants
+const CONFIG = {
+    API: {
+        BASE_URL: 'https://api.cataprom.com/rest',
+        ENDPOINTS: {
+            CATEGORIES: '/categorias',
+            PRODUCTS_BY_CATEGORY: '/categorias/{id}/productos',
+            PRODUCT_BY_REF: '/productos/{referencia}',
+            PRODUCT_BY_ID: '/productos/{id}',
+            STOCK_BY_REF: '/stock/{referencia}'
+        },
+        TIMEOUT: 30000,
+        RETRY_ATTEMPTS: 3,
+        RETRY_DELAY: 1000
+    },
+    PROCESSING: {
+        BATCH_SIZE: 10,
+        MAX_IMAGES_PER_PRODUCT: 5,
+        IMAGE_TIMEOUT: 15000,
+        BATCH_DELAY: 2000
+    },
+    LOGGING: {
+        LEVELS: {
+            DEBUG: 'debug',
+            INFO: 'info',
+            WARN: 'warn',
+            ERROR: 'error'
+        }
+    }
+};
+
+/**
+ * CatalogosAdapter - Handles synchronization with Catalogos Promocionales API
+ */
+class CatalogosAdapter {
+    /**
+     * @param {Object} socket - Socket.io instance for real-time updates
+     */
+    constructor(socket) {
+        this.socket = socket;
+        this.providerName = 'catalogos';
+        this.taxonomyCache = new Map();
+        
+        // Initialize summary
+        this.initializeSummary();
+        
+        // Configure axios instance with Fixie proxy
+        this.axiosInstance = this.createAxiosInstance();
+    }
+
+    /**
+     * Initializes the summary object
+     */
+    initializeSummary() {
+        this.summary = {
+            provider: 'Catalogos Promocionales',
+            created: 0,
+            updated: 0,
+            skipped: 0,
+            errors: 0,
+            errorDetails: [],
+            startTime: null,
+            endTime: null,
+            duration: null
+        };
+    }
+
+    /**
+     * Creates configured axios instance with Fixie proxy
+     * @returns {Object} Axios instance
+     */
+    createAxiosInstance() {
+        const instance = axios.create({
+            baseURL: CONFIG.API.BASE_URL,
+            timeout: CONFIG.API.TIMEOUT,
+            proxy: {
+                protocol: 'http',
+                host: 'velodrome.usefixie.com',
+                port: 80,
+                auth: {
+                    username: 'fixie',
+                    password: 'q2YY3rLKRgQtngg'
+                }
+            },
+            httpsAgent: new (require('https').Agent)({
+                rejectUnauthorized: false
+            })
+        });
+
+        // Add retry interceptor
+        instance.interceptors.response.use(
+            response => response,
+            async error => {
+                const config = error.config;
+                
+                if (!config || !config.retry) {
+                    config.retry = 0;
+                }
+                
+                if (config.retry >= CONFIG.API.RETRY_ATTEMPTS) {
+                    return Promise.reject(error);
+                }
+                
+                config.retry += 1;
+                const delay = CONFIG.API.RETRY_DELAY * Math.pow(2, config.retry - 1);
+                
+                this.log(`Retry attempt ${config.retry} after ${delay}ms`, CONFIG.LOGGING.LEVELS.WARN);
+                await new Promise(resolve => setTimeout(resolve, delay));
+                
+                return instance(config);
+            }
+        );
+
+        return instance;
+    }
+
+    /**
+     * Logs messages with different levels
+     * @param {string} message - Message to log
+     * @param {string} level - Log level
+     * @param {Object} metadata - Additional metadata
+     */
+    log(message, level = CONFIG.LOGGING.LEVELS.INFO, metadata = {}) {
+        const timestamp = new Date().toISOString();
+        const fullMessage = `[${timestamp}] [Catalogos] ${message}`;
+        
+        switch (level) {
+            case CONFIG.LOGGING.LEVELS.ERROR:
+                console.error(fullMessage, metadata);
+                break;
+            case CONFIG.LOGGING.LEVELS.WARN:
+                console.warn(fullMessage, metadata);
+                break;
+            case CONFIG.LOGGING.LEVELS.DEBUG:
+                if (process.env.DEBUG) {
+                    console.debug(fullMessage, metadata);
+                }
+                break;
+            default:
+                console.log(fullMessage, metadata);
+        }
+        
+        if (this.socket) {
+            this.socket.emit('log', {
+                provider: 'Catalogos Promocionales',
+                message,
+                level,
+                timestamp,
+                metadata
+            });
+        }
+    }
+
+    /**
+     * Fetches all categories from API
+     * @returns {Promise<Array>} Categories array
+     */
+    async fetchCategories() {
+        try {
+            this.log('Fetching categories from API...');
+            const response = await this.axiosInstance.get(CONFIG.API.ENDPOINTS.CATEGORIES);
+            
+            if (response.data.hayError) {
+                throw new Error(`API Error: ${response.data.mensajeError}`);
+            }
+
+            const categories = response.data.resultado;
+            this.log(`Found ${categories.length} categories`);
+            return categories;
+        } catch (error) {
+            this.log(`Error fetching categories: ${error.message}`, CONFIG.LOGGING.LEVELS.ERROR);
+            throw error;
+        }
+    }
+
+    /**
+     * Fetches products for a specific category
+     * @param {number} categoryId - Category ID
+     * @returns {Promise<Array>} Products array
+     */
+    async fetchProductsByCategory(categoryId) {
+        try {
+            const endpoint = CONFIG.API.ENDPOINTS.PRODUCTS_BY_CATEGORY.replace('{id}', categoryId);
+            this.log(`Fetching products for category ${categoryId}...`);
+            
+            const response = await this.axiosInstance.get(endpoint);
+            
+            if (response.data.hayError) {
+                this.log(`API Error for category ${categoryId}: ${response.data.mensajeError}`, CONFIG.LOGGING.LEVELS.WARN);
+                return [];
+            }
+
+            const products = response.data.resultado || [];
+            this.log(`Found ${products.length} products in category ${categoryId}`);
+            return products;
+        } catch (error) {
+            this.log(`Error fetching products for category ${categoryId}: ${error.message}`, CONFIG.LOGGING.LEVELS.WARN);
+            return [];
+        }
+    }
+
+    /**
+     * Fetches detailed product information by ID
+     * @param {number} productId - Product ID
+     * @returns {Promise<Object|null>} Product details or null
+     */
+    async fetchProductDetails(productId) {
+        try {
+            const endpoint = CONFIG.API.ENDPOINTS.PRODUCT_BY_ID.replace('{id}', productId);
+            const response = await this.axiosInstance.get(endpoint);
+            
+            if (response.data.hayError) {
+                this.log(`API Error for product ${productId}: ${response.data.mensajeError}`, CONFIG.LOGGING.LEVELS.WARN);
+                return null;
+            }
+
+            return response.data.resultado;
+        } catch (error) {
+            this.log(`Error fetching product details for ${productId}: ${error.message}`, CONFIG.LOGGING.LEVELS.WARN);
+            return null;
+        }
+    }
+
+    /**
+     * Transforms raw product data to canonical format
+     * @param {Object} productData - Raw product data
+     * @param {Object} productDetails - Detailed product information
+     * @returns {Object} Transformed product data
+     */
+    transform(productData, productDetails = null) {
+        const details = productDetails || productData;
+        
+        const canonicalProduct = {
+            reference: details.referencia || productData.referencia || 'UNKNOWN',
+            title: details.descripcionProducto || productData.resumen || 'Sin título',
+            description: details.descripcionProducto || '',
+            warehouse: 'Catalogos Promocionales',
+            image_count: 0,
+            image_files: [],
+            price: this.extractPricing(details),
+            variations: this.extractVariations(details),
+            metadata: {
+                lastSync: new Date().toISOString(),
+                productId: details.id || productData.id
+            }
+        };
+
+        // Extract category information
+        const categoryNames = this.extractCategories(productData, details);
+
+        // Extract image URLs
+        const imageUrls = this.extractImageUrls(details);
+
+        return {
+            canonicalProduct,
+            rawImages: imageUrls,
+            categoryNames
+        };
+    }
+
+    /**
+     * Extracts pricing information from product data
+     * @param {Object} productData - Product data
+     * @returns {Object} Pricing object
+     */
+    extractPricing(productData) {
+        const pricing = {};
+        
+        // Extract up to 5 price levels
+        for (let i = 1; i <= 5; i++) {
+            const priceKey = `precio${i}`;
+            const descKey = `descripcionPrecio${i}`;
+            
+            if (productData[priceKey] && productData[priceKey] !== -1) {
+                const priceValue = productData[priceKey];
+                const description = productData[descKey] || `Precio ${i}`;
+                pricing[description] = String(priceValue);
+            }
+        }
+        
+        // If no pricing found, use resumen as base price
+        if (Object.keys(pricing).length === 0 && productData.resumen) {
+            pricing["Precio"] = productData.resumen.replace('$', '').replace(',', '');
+        }
+        
+        return Object.keys(pricing).length > 0 ? pricing : { "Precio": "0" };
+    }
+
+    /**
+     * Extracts variations from product data
+     * @param {Object} productData - Product data
+     * @returns {Object} Variations object
+     */
+    extractVariations(productData) {
+        // For now, we'll use a simple variation based on available stock
+        // This can be enhanced based on actual product structure
+        const variations = {};
+        
+        if (productData.totalDisponible && productData.totalDisponible > 0) {
+            variations["Disponible"] = parseInt(productData.totalDisponible, 10) || 0;
+        }
+        
+        return variations;
+    }
+
+    /**
+     * Extracts category names from product data
+     * @param {Object} productData - Product data
+     * @param {Object} productDetails - Product details
+     * @returns {Array} Category names
+     */
+    extractCategories(productData, productDetails) {
+        const categoryNames = [];
+        
+        // Add category from product data if available
+        if (productData.idCategoria) {
+            categoryNames.push(`Categoria_${productData.idCategoria}`);
+        }
+        
+        if (productDetails && productDetails.idCategoria) {
+            categoryNames.push(`Categoria_${productDetails.idCategoria}`);
+        }
+        
+        return categoryNames;
+    }
+
+    /**
+     * Extracts image URLs from product data
+     * @param {Object} productData - Product data
+     * @returns {Array} Image URLs
+     */
+    extractImageUrls(productData) {
+        const imageUrls = [];
+        
+        if (productData.id) {
+            // Construct image URL based on product ID
+            const imageUrl = `https://catalogospromocionales.com/images/productos/${productData.id}.jpg`;
+            imageUrls.push(imageUrl);
+        }
+        
+        return imageUrls;
+    }
+
+    /**
+     * Processes images for a product
+     * @param {Array} imageUrls - Image URLs to process
+     * @param {string} reference - Product reference
+     * @returns {Promise<Array>} Processed image file names
+     */
+    async processImages(imageUrls, reference) {
+        const processedImageFiles = [];
+        const maxImages = Math.min(imageUrls.length, CONFIG.PROCESSING.MAX_IMAGES_PER_PRODUCT);
+        
+        for (let i = 0; i < maxImages; i++) {
+            try {
+                const fileName = await Promise.race([
+                    ImageService.processAndUploadFromUrl(imageUrls[i], reference),
+                    new Promise((_, reject) => 
+                        setTimeout(() => reject(new Error('Image processing timeout')), 
+                        CONFIG.PROCESSING.IMAGE_TIMEOUT)
+                    )
+                ]);
+                
+                if (fileName) {
+                    processedImageFiles.push(fileName);
+                }
+            } catch (imageError) {
+                this.log(
+                    `Failed to process image ${i + 1}/${maxImages}`,
+                    CONFIG.LOGGING.LEVELS.WARN,
+                    { url: imageUrls[i], error: imageError.message }
+                );
+            }
+        }
+        
+        return processedImageFiles;
+    }
+
+    /**
+     * Processes a single product
+     * @param {Object} productData - Product data
+     * @param {number} index - Product index
+     * @param {number} total - Total products
+     * @returns {Promise<boolean>} Success status
+     */
+    async processSingleProduct(productData, index, total) {
+        if (!productData.referencia) {
+            this.log(`Skipping product ${index}/${total}: missing reference`, CONFIG.LOGGING.LEVELS.WARN);
+            this.summary.skipped++;
+            return false;
+        }
+
+        try {
+            this.log(`Processing product ${index}/${total}: ${productData.referencia}`);
+            
+            // Fetch detailed product information
+            const productDetails = await this.fetchProductDetails(productData.id);
+            
+            // Transform product data
+            const { canonicalProduct, rawImages, categoryNames } = this.transform(productData, productDetails);
+            
+            // Process images
+            if (rawImages.length > 0) {
+                const processedImageFiles = await this.processImages(rawImages, canonicalProduct.reference);
+                canonicalProduct.image_files = processedImageFiles;
+                canonicalProduct.image_count = processedImageFiles.length;
+            }
+
+            // Persist product
+            const unmappedCategories = new Set();
+            const { state } = await PersistenceService.findOrCreateAndUpdateProduct(
+                this.providerName,
+                canonicalProduct,
+                categoryNames,
+                this.taxonomyCache,
+                unmappedCategories
+            );
+
+            // Update summary
+            if (state === 'created') {
+                this.summary.created++;
+            } else {
+                this.summary.updated++;
+            }
+
+            // Log unmapped categories
+            if (unmappedCategories.size > 0) {
+                this.log(
+                    `Unmapped categories for ${productData.referencia}`,
+                    CONFIG.LOGGING.LEVELS.WARN,
+                    { categories: Array.from(unmappedCategories) }
+                );
+            }
+
+            this.log(
+                `${state === 'created' ? 'Created' : 'Updated'}: ${canonicalProduct.reference}`,
+                CONFIG.LOGGING.LEVELS.INFO
+            );
+
+            return true;
+            
+        } catch (error) {
+            this.handleProductError(productData.referencia, error);
+            return false;
+        }
+    }
+
+    /**
+     * Handles errors during product processing
+     * @param {string} reference - Product reference
+     * @param {Error} error - Error object
+     */
+    handleProductError(reference, error) {
+        this.summary.errors++;
+        
+        const errorDetail = {
+            reference,
+            error: error.message,
+            timestamp: new Date().toISOString()
+        };
+        
+        if (error.response) {
+            errorDetail.statusCode = error.response.status;
+            errorDetail.statusText = error.response.statusText;
+        }
+        
+        this.summary.errorDetails.push(errorDetail);
+        
+        this.log(
+            `Error processing product ${reference}`,
+            CONFIG.LOGGING.LEVELS.ERROR,
+            errorDetail
+        );
+    }
+
+    /**
+     * Main synchronization method
+     * @returns {Promise<Object>} Synchronization summary
+     */
+    async synchronize() {
+        this.log('Starting synchronization with Catalogos Promocionales...');
+        this.summary.startTime = new Date();
+        
+        try {
+            // Fetch all categories
+            const categories = await this.fetchCategories();
+            
+            // Process products by category
+            let totalProcessed = 0;
+            
+            for (const category of categories) {
+                this.log(`Processing category: ${category.nombre} (ID: ${category.id})`);
+                
+                // Fetch products for this category
+                const products = await this.fetchProductsByCategory(category.id);
+                
+                // Process products in batches
+                for (let i = 0; i < products.length; i += CONFIG.PROCESSING.BATCH_SIZE) {
+                    const batch = products.slice(i, i + CONFIG.PROCESSING.BATCH_SIZE);
+                    
+                    for (let j = 0; j < batch.length; j++) {
+                        const productData = batch[j];
+                        const globalIndex = totalProcessed + j + 1;
+                        
+                        await this.processSingleProduct(productData, globalIndex, products.length);
+                        
+                        // Emit progress update
+                        if (this.socket) {
+                            this.socket.emit('progress', {
+                                provider: 'Catalogos Promocionales',
+                                current: globalIndex,
+                                total: products.length,
+                                percentage: Math.round((globalIndex / products.length) * 100)
+                            });
+                        }
+                    }
+                    
+                    totalProcessed += batch.length;
+                    
+                    // Delay between batches
+                    if (i + CONFIG.PROCESSING.BATCH_SIZE < products.length) {
+                        await this.delay(CONFIG.PROCESSING.BATCH_DELAY);
+                    }
+                }
+            }
+            
+        } catch (error) {
+            this.handleFatalError(error);
+        } finally {
+            this.finalizeSynchronization();
+        }
+        
+        return this.summary;
+    }
+
+    /**
+     * Handles fatal errors during synchronization
+     * @param {Error} error - Error object
+     */
+    handleFatalError(error) {
+        const errorMessage = error.response 
+            ? `${error.response.status}: ${error.response.statusText}` 
+            : error.message;
+            
+        this.log(
+            `FATAL: Synchronization failed`,
+            CONFIG.LOGGING.LEVELS.ERROR,
+            { error: errorMessage }
+        );
+        
+        this.summary.errors++;
+        this.summary.errorDetails.push({
+            provider: 'Catalogos Promocionales',
+            error: `Fatal error: ${errorMessage}`,
+            timestamp: new Date().toISOString()
+        });
+    }
+
+    /**
+     * Finalizes synchronization and emits summary
+     */
+    finalizeSynchronization() {
+        this.summary.endTime = new Date();
+        this.summary.duration = this.summary.endTime - this.summary.startTime;
+        
+        this.log('Synchronization completed');
+        
+        const summaryMessage = `Summary: ${this.summary.created} created, ${this.summary.updated} updated, ` +
+                              `${this.summary.errors} errors, ${this.summary.skipped} skipped, ` +
+                              `Duration: ${Math.round(this.summary.duration / 1000)}s`;
+        
+        this.log(summaryMessage);
+        
+        if (this.socket) {
+            this.socket.emit('summary', this.summary);
+        }
+    }
+
+    /**
+     * Utility method for delays
+     * @param {number} ms - Milliseconds to delay
+     * @returns {Promise} Promise that resolves after delay
+     */
+    delay(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+}
+
+module.exports = CatalogosAdapter;
