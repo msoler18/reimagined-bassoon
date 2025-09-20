@@ -2,7 +2,6 @@ const { Product, Category, Subcategory } = require('../models/associations');
 const AdminImageService = require('../sync/services/AdminImageService');
 const slugify = require('slugify');
 
-// GET /api/admin/products - Listar todos los productos con paginación
 exports.getAllProducts = async (req, res) => {
   const { page = 1, limit = 40 } = req.query;
   const offset = (page - 1) * limit;
@@ -30,7 +29,6 @@ exports.getAllProducts = async (req, res) => {
   }
 };
 
-// GET /api/admin/products/:id - Obtener un solo producto para edición
 exports.getProductById = async (req, res) => {
   try {
     const product = await Product.findByPk(req.params.id, {
@@ -48,7 +46,6 @@ exports.getProductById = async (req, res) => {
   }
 };
 
-// POST /api/admin/products - Crear un nuevo producto
 exports.createProduct = async (req, res) => {
   const { title, reference, description, price, variations, categories, subcategories } = req.body;
 
@@ -87,7 +84,6 @@ exports.createProduct = async (req, res) => {
   }
 };
 
-// PUT /api/admin/products/:id - Actualizar un producto existente
 exports.updateProduct = async (req, res) => {
   const { id } = req.params;
   const { title, reference, description, price, variations, categories, subcategories, existingImages } = req.body;
@@ -138,7 +134,6 @@ exports.updateProduct = async (req, res) => {
   }
 };
 
-// DELETE /api/admin/products/:id - Eliminar un producto
 exports.deleteProduct = async (req, res) => {
   try {
     const product = await Product.findByPk(req.params.id);
@@ -162,7 +157,6 @@ exports.deleteProduct = async (req, res) => {
   }
 };
 
-// GET /api/admin/taxonomies - Endpoint para obtener todas las categorías y subcategorías
 exports.getTaxonomies = async (req, res) => {
   try {
       const categories = await Category.findAll({
@@ -176,5 +170,81 @@ exports.getTaxonomies = async (req, res) => {
       res.json(categories);
   } catch (error) {
       res.status(500).json({ message: 'Error fetching taxonomies', error: error.message });
+  }
+};
+
+exports.searchProducts = async (req, res) => {
+  const { page = 1, limit = 40, search, warehouse, category } = req.query;
+  const offset = (page - 1) * limit;
+
+  try {
+    const whereConditions = {};
+    
+    if (search) {
+      whereConditions[Op.or] = [
+        { title: { [Op.iLike]: `%${search}%` } },
+        { reference: { [Op.iLike]: `%${search}%` } },
+        { description: { [Op.iLike]: `%${search}%` } }
+      ];
+    }
+    
+    if (warehouse) {
+      whereConditions.warehouse = { [Op.iLike]: `%${warehouse}%` };
+    }
+
+    const includeConditions = [
+      { 
+        model: Category, 
+        attributes: ['id', 'name'], 
+        through: { attributes: [] },
+        ...(category ? { where: { name: { [Op.iLike]: `%${category}%` } } } : {})
+      },
+      { 
+        model: Subcategory, 
+        attributes: ['id', 'name'], 
+        through: { attributes: [] } 
+      }
+    ];
+
+    const { count, rows } = await Product.findAndCountAll({
+      attributes: ['id', 'title', 'reference', 'slug', 'warehouse'],
+      where: whereConditions,
+      limit,
+      offset,
+      order: [['id', 'DESC']],
+      include: includeConditions,
+      distinct: true
+    });
+
+    res.json({
+      products: rows,
+      totalPages: Math.ceil(count / limit),
+      currentPage: parseInt(page, 10),
+      totalCount: count,
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Error searching products', error: error.message });
+  }
+};
+
+exports.getFilterOptions = async (req, res) => {
+  try {
+    const warehouses = await Product.findAll({
+      attributes: ['warehouse'],
+      group: ['warehouse'],
+      raw: true
+    });
+
+    const categories = await Category.findAll({
+      attributes: ['id', 'name'],
+      order: [['name', 'ASC']]
+    });
+
+    res.json({
+      warehouses: warehouses.map(w => w.warehouse).filter(Boolean),
+      categories
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching filter options', error: error.message });
   }
 };
