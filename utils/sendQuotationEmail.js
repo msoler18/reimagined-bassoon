@@ -22,7 +22,7 @@ const sendQuotationEmail = async (customerData, cartItems) => {
   const productRows = cartItems.map(item => `
     <tr>
       <td style="padding:8px;border:1px solid #ddd;">
-        <a href="${process.env.SITE_URL}/productos/${item.slug}"
+        <a href="${process.env.SITE_URL}productos/${item.slug}"
            style="text-decoration:none;color:#333;">
           ${item.title} - ${item.reference}
         </a>
