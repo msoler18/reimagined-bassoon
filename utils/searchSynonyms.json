@@ -1,0 +1,42 @@
+{
+  "morrales": [
+    "morral", "mochila", "backpack", "bolso", "bolso escolar", "mochila escolar", 
+    "mochila deportiva", "morral deportivo", "bolso de viaje", "mochila de viaje",
+    "morral de viaje", "bolso para laptop", "mochila para laptop", "morral para laptop"
+  ],
+  "botilitos": [
+    "botilito", "botella", "botella de agua", "termo", "termo de agua", "botella térmica",
+    "botella deportiva", "botella reutilizable", "botella de acero", "botella de plástico",
+    "botella personalizada", "botella promocional", "botella corporativa"
+  ],
+  "mugs": [
+    "mug", "taza", "taza de cerámica", "taza de porcelana", "taza personalizada",
+    "taza promocional", "taza corporativa", "taza de café", "taza de té", "posillo",
+    "posillo de cerámica", "posillo de porcelana", "posillo personalizado", "taza de regalo"
+  ],
+  "llaveros": [
+    "llavero", "llave", "llaves", "llavero personalizado", "llavero promocional",
+    "llavero corporativo", "llavero de metal", "llavero de plástico", "llavero de goma",
+    "llavero de cuero", "llavero de madera", "llavero de acrílico", "llavero de regalo"
+  ],
+  "esferos": [
+    "esfero", "bolígrafo", "bolígrafo personalizado", "bolígrafo promocional", "bolígrafo corporativo",
+    "pluma", "pluma personalizada", "pluma promocional", "pluma corporativa", "lapicero",
+    "lapicero personalizado", "lapicero promocional", "lapicero corporativo", "pen", "birome"
+  ],
+  "paraguas": [
+    "paraguas", "sombrilla", "paraguas personalizado", "paraguas promocional", "paraguas corporativo",
+    "sombrilla personalizada", "sombrilla promocional", "sombrilla corporativa", "paraguas de regalo",
+    "paraguas plegable", "sombrilla plegable", "paraguas compacto", "sombrilla compacta"
+  ],
+  "relojes": [
+    "reloj", "reloj personalizado", "reloj promocional", "reloj corporativo", "reloj de regalo",
+    "reloj de pulsera", "reloj de mano", "reloj de pared", "reloj de escritorio", "reloj digital",
+    "reloj analógico", "reloj deportivo", "reloj elegante", "reloj de lujo"
+  ],
+  "gorras": [
+    "gorra", "gorra personalizada", "gorra promocional", "gorra corporativa", "gorra de regalo",
+    "gorra de béisbol", "gorra de baseball", "gorra deportiva", "gorra de algodón", "gorra de lana",
+    "gorra de invierno", "gorra de verano", "gorra ajustable", "gorra snapback", "gorra trucker"
+  ]
+}
