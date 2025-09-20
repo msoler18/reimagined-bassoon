@@ -96,7 +96,7 @@ async function calculatePublicPrice(basePrice, warehouse) {
  */
 async function decorateWithPrices(product) {
   const productJSON = product.toJSON ? product.toJSON() : product;
-  const basePriceString = productJSON.price?.Precio || '0';
+  const basePriceString = productJSON.price?.Precio || productJSON.price?.['Precio 1'] || '0';
   const basePriceNum = parseCOPString(basePriceString);
   
   if (isNaN(basePriceNum)) {

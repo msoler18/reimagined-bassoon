@@ -97,7 +97,6 @@ class CatalogosAdapter {
             })
         });
 
-        // Add retry interceptor
         instance.interceptors.response.use(
             response => response,
             async error => {
