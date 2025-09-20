@@ -15,22 +15,29 @@ class CatalogosCategoryMapper {
     }
 
     async fetchCategories() {
-        try {
-            console.log('Fetching categories from Catalogos Promocionales API...');
-            const response = await this.api.get('/categorias');
-            
-            if (response.data.hayError) {
-                throw new Error(`API Error: ${response.data.mensajeError}`);
-            }
-
-            const categories = response.data.resultado;
-            console.log(`Found ${categories.length} categories`);
-            
-            return categories;
-        } catch (error) {
-            console.error('Error fetching categories:', error.message);
-            throw error;
-        }
+      try {
+          console.log('Fetching categories from Catalogos Promocionales API...');
+          console.log('API URL:', 'https://api.cataprom.com/rest/categorias');
+          
+          const response = await this.api.get('/categorias');
+          
+          console.log('Response status:', response.status);
+          console.log('Response data:', JSON.stringify(response.data, null, 2));
+          
+          if (response.data.hayError) {
+              throw new Error(`API Error: ${response.data.mensajeError}`);
+          }
+  
+          const categories = response.data.resultado;
+          console.log(`Found ${categories.length} categories`);
+          
+          return categories;
+      } catch (error) {
+          console.error('Error fetching categories:', error.message);
+          console.error('Error response:', error.response ? error.response.data : 'No response data');
+          console.error('Error status:', error.response ? error.response.status : 'No status');
+          throw error;
+      }
     }
 
     generateMappingTemplate(categories) {
