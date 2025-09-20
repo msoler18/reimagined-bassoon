@@ -179,6 +179,37 @@ class CatalogosAdapter {
     }
 
     /**
+     * Generates product title from SEO keywords and reference
+     * @param {Object} productData - Product data
+     * @param {string} categoryName - Category name for fallback
+     * @returns {string} Generated title
+     */
+    generateTitle(productData, categoryName = '') {
+        const reference = productData.referencia || 'UNKNOWN';
+        const keywords = productData.palabrasClaveSeo || '';
+        
+        if (keywords) {
+            // Tomar la primera palabra clave (después de la referencia)
+            const keywordParts = keywords.split(',').map(k => k.trim());
+            if (keywordParts.length > 1) {
+                const firstKeyword = keywordParts[1].trim();
+                // Capitalizar primera letra
+                const capitalizedKeyword = firstKeyword.charAt(0).toUpperCase() + firstKeyword.slice(1).toLowerCase();
+                return `${capitalizedKeyword} ${reference}`;
+            }
+        }
+        
+        // Fallback: categoría + referencia
+        if (categoryName) {
+            const cleanCategory = categoryName.replace(/[^a-zA-Z0-9\s]/g, '').trim();
+            return `${cleanCategory} ${reference}`;
+        }
+        
+        // Final fallback: solo la referencia
+        return reference;
+    }
+
+    /**
      * Fetches all categories from API
      * @returns {Promise<Array>} Categories array
      */
@@ -249,16 +280,44 @@ class CatalogosAdapter {
     }
 
     /**
+     * Fetches stock information for a product
+     * @param {string} reference - Product reference
+     * @returns {Promise<Array>} Stock array
+     */
+    async fetchStockByReference(reference) {
+        try {
+            const endpoint = CONFIG.API.ENDPOINTS.STOCK_BY_REF.replace('{referencia}', reference);
+            this.log(`Fetching stock for reference: ${reference}`);
+            
+            const response = await this.axiosInstance.get(endpoint);
+            
+            if (response.data.hayError) {
+                this.log(`API Error for stock ${reference}: ${response.data.mensajeError}`, CONFIG.LOGGING.LEVELS.WARN);
+                return [];
+            }
+
+            const stock = response.data.resultado || [];
+            this.log(`Found ${stock.length} stock entries for ${reference}`);
+            return stock;
+        } catch (error) {
+            this.log(`Error fetching stock for ${reference}: ${error.message}`, CONFIG.LOGGING.LEVELS.WARN);
+            return [];
+        }
+    }
+
+    /**
      * Transforms raw product data to canonical format
      * @param {Object} productData - Raw product data
      * @param {Object} productDetails - Detailed product information
+     * @param {Object} stockData - Stock information
+     * @param {string} categoryName - Category name for title fallback
      * @returns {Object} Transformed product data
      */
-    transform(productData, productDetails = null) {
+    transform(productData, productDetails = null, stockData = null, categoryName = '') {
         const details = productDetails || productData;
         
-        // Usar palabrasClaveSeo como título, o referencia como fallback
-        const title = details.palabrasClaveSeo || details.referencia || 'Sin título';
+        // Generar título: primera palabra clave capitalizada + referencia
+        const title = this.generateTitle(details, categoryName);
         
         const canonicalProduct = {
             reference: details.referencia || productData.referencia || 'UNKNOWN',
@@ -268,9 +327,10 @@ class CatalogosAdapter {
             image_count: 0,
             image_files: [],
             price: this.extractPricing(details),
-            variations: this.extractVariations(details)
+            variations: this.extractVariations(details, stockData)
         };
 
+        // Extract category information
         const categoryNames = this.extractCategories(productData, details);
 
         // Extract image URLs
@@ -303,7 +363,7 @@ class CatalogosAdapter {
             }
         }
         
-        // If no pricing found, use resumen as base price
+        // If no pricing found, use resumen as fallback
         if (Object.keys(pricing).length === 0 && productData.resumen) {
             const cleanPrice = productData.resumen.replace('$', '').replace(',', '');
             pricing["Precio"] = cleanPrice;
@@ -313,16 +373,25 @@ class CatalogosAdapter {
     }
 
     /**
-     * Extracts variations from product data
+     * Extracts variations from product data and stock
      * @param {Object} productData - Product data
+     * @param {Object} stockData - Stock data
      * @returns {Object} Variations object
      */
-    extractVariations(productData) {
-        // For now, we'll use a simple variation based on available stock
-        // This can be enhanced based on actual product structure
+    extractVariations(productData, stockData) {
         const variations = {};
         
-        if (productData.totalDisponible && productData.totalDisponible > 0) {
+        // If we have stock data, use it for variations
+        if (stockData && Array.isArray(stockData)) {
+            for (const stockItem of stockData) {
+                if (stockItem.color && stockItem.totalDisponible) {
+                    variations[stockItem.color] = parseInt(stockItem.totalDisponible, 10) || 0;
+                }
+            }
+        }
+        
+        // If no stock data, use totalDisponible if available
+        if (Object.keys(variations).length === 0 && productData.totalDisponible) {
             variations["Disponible"] = parseInt(productData.totalDisponible, 10) || 0;
         }
         
@@ -405,11 +474,14 @@ class CatalogosAdapter {
     /**
      * Processes a single product
      * @param {Object} productData - Product data
+     * @param {Object} productDetails - Product details
+     * @param {Object} stockData - Stock data
+     * @param {string} categoryName - Category name
      * @param {number} index - Product index
      * @param {number} total - Total products
      * @returns {Promise<boolean>} Success status
      */
-    async processSingleProduct(productData, productDetails, index, total) {
+    async processSingleProduct(productData, productDetails, stockData, categoryName, index, total) {
         if (!productData.referencia) {
             this.log(`Skipping product ${index}/${total}: missing reference`, CONFIG.LOGGING.LEVELS.WARN);
             this.summary.skipped++;
@@ -420,7 +492,7 @@ class CatalogosAdapter {
             this.log(`Processing product ${index}/${total}: ${productData.referencia}`);
             
             // Transform product data
-            const { canonicalProduct, rawImages, categoryNames } = this.transform(productData, productDetails);
+            const { canonicalProduct, rawImages, categoryNames } = this.transform(productData, productDetails, stockData, categoryName);
             
             // Process images
             if (rawImages.length > 0) {
@@ -429,7 +501,7 @@ class CatalogosAdapter {
                 canonicalProduct.image_count = processedImageFiles.length;
             }
 
-            // Persist product
+            // FORCE UPDATE: Always update existing products
             const unmappedCategories = new Set();
             const { state } = await PersistenceService.findOrCreateAndUpdateProduct(
                 this.providerName,
@@ -439,12 +511,8 @@ class CatalogosAdapter {
                 unmappedCategories
             );
 
-            // Update summary
-            if (state === 'created') {
-                this.summary.created++;
-            } else {
-                this.summary.updated++;
-            }
+            // Update summary (always count as updated for now)
+            this.summary.updated++;
 
             // Log unmapped categories
             if (unmappedCategories.size > 0) {
@@ -456,7 +524,7 @@ class CatalogosAdapter {
             }
 
             this.log(
-                `${state === 'created' ? 'Created' : 'Updated'}: ${canonicalProduct.reference}`,
+                `Updated: ${canonicalProduct.reference} - ${canonicalProduct.title}`,
                 CONFIG.LOGGING.LEVELS.INFO
             );
 
@@ -525,19 +593,41 @@ class CatalogosAdapter {
                         const productData = batch[j];
                         const globalIndex = totalProcessed + j + 1;
                         
-                        // Fetch detailed product information
-                        const productDetails = await this.fetchProductDetails(productData.id);
-                        
-                        await this.processSingleProduct(productData, productDetails, globalIndex, products.length);
-                        
-                        // Emit progress update
-                        if (this.socket) {
-                            this.socket.emit('progress', {
-                                provider: 'Catalogos Promocionales',
-                                current: globalIndex,
-                                total: products.length,
-                                percentage: Math.round((globalIndex / products.length) * 100)
-                            });
+                        try {
+                            // Fetch detailed product information
+                            const productDetails = await this.fetchProductDetails(productData.id);
+                            
+                            // Fetch stock information
+                            const stockData = await this.fetchStockByReference(productData.referencia);
+                            
+                            await this.processSingleProduct(
+                                productData, 
+                                productDetails, 
+                                stockData, 
+                                category.nombre, 
+                                globalIndex, 
+                                products.length
+                            );
+                            
+                            // Emit progress update
+                            if (this.socket) {
+                                this.socket.emit('progress', {
+                                    provider: 'Catalogos Promocionales',
+                                    current: globalIndex,
+                                    total: products.length,
+                                    percentage: Math.round((globalIndex / products.length) * 100)
+                                });
+                            }
+                        } catch (productError) {
+                            this.log(`Error processing product ${productData.referencia}: ${productError.message}`, CONFIG.LOGGING.LEVELS.ERROR);
+                            this.summary.errors++;
+                            
+                            // Pause for 5 seconds on error to avoid API rate limits
+                            this.log('Pausing for 5 seconds due to error...', CONFIG.LOGGING.LEVELS.WARN);
+                            await this.delay(5000);
+                            
+                            // Continue with next product
+                            continue;
                         }
                     }
                     
@@ -552,6 +642,9 @@ class CatalogosAdapter {
             
         } catch (error) {
             this.handleFatalError(error);
+            // Pause for 10 seconds on fatal error
+            this.log('Fatal error occurred. Pausing for 10 seconds...', CONFIG.LOGGING.LEVELS.ERROR);
+            await this.delay(10000);
         } finally {
             this.finalizeSynchronization();
         }
