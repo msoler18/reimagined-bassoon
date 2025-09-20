@@ -1,5 +1,6 @@
 const { Product, Category, Subcategory } = require('../models/associations');
 const AdminImageService = require('../sync/services/AdminImageService');
+const { Op } = require('sequelize');
 const slugify = require('slugify');
 
 exports.getAllProducts = async (req, res) => {
