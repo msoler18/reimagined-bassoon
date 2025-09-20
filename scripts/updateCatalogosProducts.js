@@ -232,7 +232,7 @@ const updateCatalogosProducts = async (dryRun = false) => {
     console.log(`   Errors: ${errorCount}`);
 
     if (dryRun) {
-      console.log('\n💡 To execute the actual update, run: node scripts/updateCatalogosProducts.js --execute');
+      console.log('\n💡 To execute the actual update, run: EXECUTE_UPDATE=true node scripts/updateCatalogosProducts.js');
     }
 
   } catch (error) {
@@ -248,9 +248,8 @@ const updateCatalogosProducts = async (dryRun = false) => {
   }
 };
 
-// Parse command line arguments
-const args = process.argv.slice(2);
-const isDryRun = !args.includes('--execute');
+// Check for execution mode using environment variable
+const isDryRun = process.env.EXECUTE_UPDATE !== 'true';
 
 if (isDryRun) {
   console.log('🚀 Starting Catalogos Promocionales products update (DRY RUN)');
