@@ -1,5 +1,3 @@
-// scripts/updateCatalogosProducts.js
-
 require('dotenv').config();
 const { Product, Category, Subcategory, ProductCategory, ProductSubcategory } = require('../models/associations');
 const sequelize = require('../config/database');
@@ -52,33 +50,14 @@ const generateTitle = (description, reference) => {
 };
 
 /**
- * Maps product to category using catalogos_category_map.json
- * @param {string} description - Product description
- * @param {Object} categoryMap - Category mapping object
- * @returns {Object} - Mapped category and subcategory
+ * Maps ALL products to NUEVOS PRODUCTOS category
+ * @param {string} description - Product description (not used)
+ * @param {Object} categoryMap - Category mapping object (not used)
+ * @returns {Object} - Always returns NUEVOS PRODUCTOS > Todos
  */
 const mapToCategory = (description, categoryMap) => {
-  if (!description || !categoryMap) {
-    return { targetCategory: 'NUEVOS PRODUCTOS', targetSubcategory: 'Todos' };
-  }
-
-  const cleanDesc = description.toLowerCase();
-  
-  // Try to find matching category by description keywords
-  for (const [key, mapping] of Object.entries(categoryMap)) {
-    if (key === 'Default') continue;
-    
-    const keyWords = key.toLowerCase().split(/\s+/);
-    const hasMatch = keyWords.some(word => cleanDesc.includes(word));
-    
-    if (hasMatch) {
-      console.log(`    🎯 Found match: "${key}" -> ${mapping.targetCategory} > ${mapping.targetSubcategory}`);
-      return mapping;
-    }
-  }
-  
-  // Default fallback - CORREGIDO: Usar NUEVOS PRODUCTOS en lugar de VARIEDADES
-  console.log(`    🔄 No specific match found, using default: NUEVOS PRODUCTOS > Todos`);
+  // SIEMPRE usar NUEVOS PRODUCTOS > Todos para todos los productos
+  console.log(`    �� All Catalogos Promocionales products go to: NUEVOS PRODUCTOS > Todos`);
   return { targetCategory: 'NUEVOS PRODUCTOS', targetSubcategory: 'Todos' };
 };
 
@@ -158,7 +137,7 @@ const updateSingleProduct = async (product, categoryMap, dryRun) => {
     const newTitle = generateTitle(product.description, product.reference);
     console.log(`   New title: ${newTitle}`);
 
-    // Map to category
+    // Map to category - SIEMPRE NUEVOS PRODUCTOS > Todos
     const categoryMapping = mapToCategory(product.description, categoryMap);
     console.log(`   Category mapping: ${categoryMapping.targetCategory} > ${categoryMapping.targetSubcategory}`);
 
@@ -199,11 +178,6 @@ const updateCatalogosProducts = async (dryRun = false) => {
     await sequelize.authenticate();
     console.log('✅ Database connection successful.');
 
-    // Load category mapping
-    const categoryMapPath = path.join(__dirname, '../sync/mappings/catalogos_category_map.json');
-    const categoryMap = JSON.parse(fs.readFileSync(categoryMapPath, 'utf8'));
-    console.log('✅ Category mapping loaded.');
-
     if (dryRun) {
       console.log('\n🔍 DRY RUN MODE - No changes will be made\n');
     } else {
@@ -219,6 +193,7 @@ const updateCatalogosProducts = async (dryRun = false) => {
     });
 
     console.log(`\n📦 Found ${products.length} products from Catalogos Promocionales`);
+    console.log(`🎯 ALL products will be categorized as: NUEVOS PRODUCTOS > Todos`);
     
     if (products.length === 0) {
       console.log('❌ No products found. Exiting...');
@@ -231,7 +206,7 @@ const updateCatalogosProducts = async (dryRun = false) => {
 
     // Process each product individually
     for (const product of products) {
-      const result = await updateSingleProduct(product, categoryMap, dryRun);
+      const result = await updateSingleProduct(product, null, dryRun);
       
       if (result.success) {
         updatedCount++;
