@@ -12,10 +12,11 @@ const decoratePromoOpcion = require('../utils/promoOpcionDecorator');
 const { parseCOPString } = require('../utils/priceHelpers');
 const { shuffleArray } = require('../utils/arrayUtils');
 const { buildSynonymSearchConditions } = require('../utils/synonymUtils');
+const { addNewBadge } = require('../utils/productDecorators');
 
 const productAttributes = [
   'id', 'title', 'reference', 'description', 'variations', 'price',
-  'warehouse', 'type', 'slug', 'image_count', 'image_files'
+  'warehouse', 'type', 'slug', 'image_count', 'image_files', 'createdAt'
 ];
 
 const includeTaxonomy = [
@@ -24,10 +25,16 @@ const includeTaxonomy = [
 ];
 
 const applyDecorators = async (product, isAuthenticated) => {
-  let p = decorateWithInventory(product);
+  let p = product;
+  
+  p = decorateWithInventory(p);
   p = decoratePromoOpcion(p);
+  
+  p = p.toJSON ? p.toJSON() : p;
+  p = addNewBadge(p);
+  
   if (isAuthenticated) {
-    p = await decorateWithPrices(p); 
+    p = await decorateWithPrices(p);
   }
   return p;
 };
