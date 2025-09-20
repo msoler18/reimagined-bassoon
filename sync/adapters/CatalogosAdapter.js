@@ -162,6 +162,23 @@ class CatalogosAdapter {
     }
 
     /**
+     * Cleans HTML content and truncates text
+     * @param {string} text - Text to clean
+     * @param {number} maxLength - Maximum length
+     * @returns {string} Cleaned text
+     */
+    cleanText(text, maxLength = 255) {
+        if (!text) return '';
+        
+        return text
+            .replace(/<[^>]*>/g, '') // Remove HTML tags
+            .replace(/&[a-zA-Z0-9#]+;/g, ' ') // Remove HTML entities
+            .replace(/\s+/g, ' ') // Normalize spaces
+            .trim()
+            .substring(0, maxLength);
+    }
+
+    /**
      * Fetches all categories from API
      * @returns {Promise<Array>} Categories array
      */
@@ -240,19 +257,18 @@ class CatalogosAdapter {
     transform(productData, productDetails = null) {
         const details = productDetails || productData;
         
+        // Usar palabrasClaveSeo como título, o referencia como fallback
+        const title = details.palabrasClaveSeo || details.referencia || 'Sin título';
+        
         const canonicalProduct = {
             reference: details.referencia || productData.referencia || 'UNKNOWN',
-            title: details.descripcionProducto || productData.resumen || 'Sin título',
-            description: details.descripcionProducto || '',
+            title: this.cleanText(title, 255),
+            description: this.cleanText(details.descripcionProducto || '', 1000),
             warehouse: 'Catalogos Promocionales',
             image_count: 0,
             image_files: [],
             price: this.extractPricing(details),
-            variations: this.extractVariations(details),
-            metadata: {
-                lastSync: new Date().toISOString(),
-                productId: details.id || productData.id
-            }
+            variations: this.extractVariations(details)
         };
 
         // Extract category information
@@ -290,7 +306,8 @@ class CatalogosAdapter {
         
         // If no pricing found, use resumen as base price
         if (Object.keys(pricing).length === 0 && productData.resumen) {
-            pricing["Precio"] = productData.resumen.replace('$', '').replace(',', '');
+            const cleanPrice = productData.resumen.replace('$', '').replace(',', '');
+            pricing["Precio"] = cleanPrice;
         }
         
         return Object.keys(pricing).length > 0 ? pricing : { "Precio": "0" };
@@ -393,7 +410,7 @@ class CatalogosAdapter {
      * @param {number} total - Total products
      * @returns {Promise<boolean>} Success status
      */
-    async processSingleProduct(productData, index, total) {
+    async processSingleProduct(productData, productDetails, index, total) {
         if (!productData.referencia) {
             this.log(`Skipping product ${index}/${total}: missing reference`, CONFIG.LOGGING.LEVELS.WARN);
             this.summary.skipped++;
@@ -402,9 +419,6 @@ class CatalogosAdapter {
 
         try {
             this.log(`Processing product ${index}/${total}: ${productData.referencia}`);
-            
-            // Fetch detailed product information
-            const productDetails = await this.fetchProductDetails(productData.id);
             
             // Transform product data
             const { canonicalProduct, rawImages, categoryNames } = this.transform(productData, productDetails);
@@ -512,7 +526,10 @@ class CatalogosAdapter {
                         const productData = batch[j];
                         const globalIndex = totalProcessed + j + 1;
                         
-                        await this.processSingleProduct(productData, globalIndex, products.length);
+                        // Fetch detailed product information
+                        const productDetails = await this.fetchProductDetails(productData.id);
+                        
+                        await this.processSingleProduct(productData, productDetails, globalIndex, products.length);
                         
                         // Emit progress update
                         if (this.socket) {
