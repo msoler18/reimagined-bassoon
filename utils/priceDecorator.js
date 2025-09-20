@@ -105,7 +105,6 @@ async function decorateWithPrices(product) {
 
   const warehousePriceFormatted = formatCOP(basePriceNum);
   
-  // Esperamos a que el precio público sea calculado asíncronamente.
   const publicPriceNum = await calculatePublicPrice(basePriceNum, productJSON.warehouse);
   const publicPriceFormatted = formatCOP(publicPriceNum);
 
@@ -116,8 +115,21 @@ async function decorateWithPrices(product) {
   };
 }
 
-// Exportamos un objeto para que se puedan usar ambas funciones desde otros módulos.
 module.exports = {
   decorateWithPrices,
   clearPricingRulesCache,
 };
+
+SELECT 
+    id,
+    reference,
+    title,
+    description,
+    price,
+    variations,
+    warehouse,
+    image_count,
+    image_files,
+FROM "Products" 
+WHERE reference = 'EST-REGAL' 
+AND warehouse = 'Catalogos Promocionales';
