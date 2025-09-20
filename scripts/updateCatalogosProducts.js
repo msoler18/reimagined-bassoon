@@ -1,5 +1,3 @@
-// scripts/updateCatalogosProducts.js
-
 require('dotenv').config();
 const { Product, Category, Subcategory, ProductCategory, ProductSubcategory } = require('../models/associations');
 const sequelize = require('../config/database');
@@ -84,14 +82,12 @@ const mapToCategory = (description, categoryMap) => {
  * Updates product categories in database
  * @param {Object} product - Product object
  * @param {Object} categoryMapping - Category mapping result
- * @param {Object} transaction - Database transaction
  */
-const updateProductCategories = async (product, categoryMapping, transaction) => {
+const updateProductCategories = async (product, categoryMapping) => {
   try {
     // Find category by name
     const category = await Category.findOne({
-      where: { name: categoryMapping.targetCategory },
-      transaction
+      where: { name: categoryMapping.targetCategory }
     });
 
     if (!category) {
@@ -104,8 +100,7 @@ const updateProductCategories = async (product, categoryMapping, transaction) =>
       where: { 
         name: categoryMapping.targetSubcategory,
         categoryId: category.id 
-      },
-      transaction
+      }
     });
 
     if (!subcategory) {
@@ -115,25 +110,23 @@ const updateProductCategories = async (product, categoryMapping, transaction) =>
 
     // Remove existing category associations
     await ProductCategory.destroy({
-      where: { productId: product.id },
-      transaction
+      where: { productId: product.id }
     });
 
     await ProductSubcategory.destroy({
-      where: { productId: product.id },
-      transaction
+      where: { productId: product.id }
     });
 
     // Add new category associations
     await ProductCategory.create({
       productId: product.id,
       categoryId: category.id
-    }, { transaction });
+    });
 
     await ProductSubcategory.create({
       productId: product.id,
       subcategoryId: subcategory.id
-    }, { transaction });
+    });
 
     console.log(`    ✅ Categories updated: ${categoryMapping.targetCategory} > ${categoryMapping.targetSubcategory}`);
     return true;
@@ -148,10 +141,9 @@ const updateProductCategories = async (product, categoryMapping, transaction) =>
  * Updates a single product with error handling
  * @param {Object} product - Product to update
  * @param {Object} categoryMap - Category mapping object
- * @param {Object} transaction - Database transaction
  * @param {boolean} dryRun - If true, only shows what would be changed
  */
-const updateSingleProduct = async (product, categoryMap, transaction, dryRun) => {
+const updateSingleProduct = async (product, categoryMap, dryRun) => {
   try {
     console.log(`\n🔄 Processing product ID: ${product.id}`);
     console.log(`   Reference: ${product.reference}`);
@@ -170,11 +162,11 @@ const updateSingleProduct = async (product, categoryMap, transaction, dryRun) =>
       // Update product title
       await Product.update(
         { title: newTitle },
-        { where: { id: product.id }, transaction }
+        { where: { id: product.id } }
       );
 
       // Update categories
-      const categorySuccess = await updateProductCategories(product, categoryMapping, transaction);
+      const categorySuccess = await updateProductCategories(product, categoryMapping);
 
       if (categorySuccess) {
         console.log(`   ✅ Product ${product.id} updated successfully`);
@@ -199,8 +191,6 @@ const updateSingleProduct = async (product, categoryMap, transaction, dryRun) =>
  * @param {boolean} dryRun - If true, only shows what would be changed
  */
 const updateCatalogosProducts = async (dryRun = false) => {
-  let transaction;
-  
   try {
     await sequelize.authenticate();
     console.log('✅ Database connection successful.');
@@ -213,8 +203,7 @@ const updateCatalogosProducts = async (dryRun = false) => {
     if (dryRun) {
       console.log('\n🔍 DRY RUN MODE - No changes will be made\n');
     } else {
-      transaction = await sequelize.transaction();
-      console.log('✅ Database transaction started.');
+      console.log('\n🚀 EXECUTE MODE - Changes will be made\n');
     }
 
     // Get Catalogos Promocionales products
@@ -238,7 +227,7 @@ const updateCatalogosProducts = async (dryRun = false) => {
 
     // Process each product individually
     for (const product of products) {
-      const result = await updateSingleProduct(product, categoryMap, transaction, dryRun);
+      const result = await updateSingleProduct(product, categoryMap, dryRun);
       
       if (result.success) {
         updatedCount++;
@@ -248,11 +237,6 @@ const updateCatalogosProducts = async (dryRun = false) => {
       } else {
         errorCount++;
       }
-    }
-
-    if (!dryRun && transaction) {
-      await transaction.commit();
-      console.log('\n✅ All changes committed to database.');
     }
 
     console.log(`\n📊 Summary:`);
@@ -266,10 +250,6 @@ const updateCatalogosProducts = async (dryRun = false) => {
     }
 
   } catch (error) {
-    if (transaction) {
-      await transaction.rollback();
-      console.error('\n❌ Transaction rolled back due to error.');
-    }
     console.error('❌ Error:', error.message);
     process.exit(1);
   } finally {
