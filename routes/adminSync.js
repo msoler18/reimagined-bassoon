@@ -26,8 +26,16 @@ router.post('/sync/:provider', adminAuthMiddleware, (req, res) => {
         message: `Synchronization task for provider '${provider}' has been accepted and is starting.`
     });
 
+    // Emit first log so frontend gets real-time feedback (evita depender solo del adapter).
+    const firstLog = {
+        provider: 'System',
+        message: `Sincronización '${provider}' iniciada. Espera los logs en tiempo real...`,
+        level: 'info',
+        timestamp: new Date().toISOString()
+    };
+    io.emit('log', firstLog);
+
     // Run the long-running task in the background.
-    // We don't use 'await' here because we don't want to block the response.
     Orchestrator.run(provider, io);
 });
 

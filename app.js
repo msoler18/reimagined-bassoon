@@ -30,14 +30,42 @@ const categoryMappingRoutes = require('./routes/categoryMappings');
 const app = express();
 const server = http.createServer(app); // <-- Create an HTTP server from the Express app
 
-// Configure Socket.io
+// Socket.io: permitir el origen del frontend para que el stream de logs funcione (sin Redis, 1 dyno).
+function socketCorsOrigin(origin, callback) {
+  const allowed = [
+    process.env.FRONTEND_URL,
+    'http://localhost:2000',
+    'http://localhost:3000',
+    'http://127.0.0.1:2000',
+    'http://127.0.0.1:3000',
+  ].filter(Boolean);
+  // Permitir cualquier *.herokuapp.com para no depender de config
+  const allowedOrigin = !origin || allowed.some(o => origin === o) || /^https?:\/\/[^.]+\.herokuapp\.com$/.test(origin);
+  callback(null, allowedOrigin);
+}
+
 const io = new Server(server, {
   cors: {
-    origin: process.env.FRONTEND_URL || "http://localhost:2000", // Use a variable for your frontend URL
-    methods: ["GET", "POST"]
+    origin: socketCorsOrigin,
+    methods: ['GET', 'POST'],
+    credentials: true,
   },
-  transports: ['websocket', 'polling'] 
+  transports: ['websocket', 'polling'],
 });
+
+// Opcional: con REDIS_URL y varios dynos, los eventos se reparten entre dynos.
+if (process.env.REDIS_URL) {
+  try {
+    const { createAdapter } = require('@socket.io/redis-adapter');
+    const { createClient } = require('ioredis');
+    const pubClient = createClient(process.env.REDIS_URL);
+    const subClient = pubClient.duplicate();
+    io.adapter(createAdapter(pubClient, subClient));
+    console.log('Socket.io using Redis adapter for multi-dyno broadcast.');
+  } catch (err) {
+    console.warn('Redis adapter for Socket.io failed, using in-memory:', err.message);
+  }
+}
 
 // Make the io instance accessible to our routes
 app.set('socketio', io);
