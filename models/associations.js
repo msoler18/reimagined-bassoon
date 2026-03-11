@@ -4,6 +4,7 @@ const Category = require('./Category');
 const Subcategory = require('./Subcategory');
 const ProductCategory = require('./ProductCategory');
 const ProductSubcategory = require('./ProductSubcategory');
+const CategoryMapping = require('./CategoryMapping');
 const Customer = require('./Customer');
 const Quote = require('./Quote');
 const QuoteItem = require('./QuoteItem');
@@ -19,6 +20,9 @@ Category.hasMany(Subcategory, { foreignKey: 'categoryId', onDelete: 'CASCADE', a
 
 Subcategory.belongsToMany(Product, { through: ProductSubcategory });
 Product.belongsToMany(Subcategory, { through: ProductSubcategory });
+
+CategoryMapping.belongsTo(Category, { foreignKey: 'targetCategoryId' });
+CategoryMapping.belongsTo(Subcategory, { foreignKey: 'targetSubcategoryId' });
 
 Customer.hasMany(Quote, { foreignKey: 'customer_id', onDelete: 'CASCADE' });
 Quote.belongsTo(Customer, { foreignKey: 'customer_id' });
@@ -41,6 +45,7 @@ module.exports = {
   Subcategory,
   ProductCategory,
   ProductSubcategory,
+  CategoryMapping,
   Customer,
   Quote,
   QuoteItem,

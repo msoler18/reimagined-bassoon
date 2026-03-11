@@ -3,7 +3,7 @@
  * @description A generic service that handles DB interactions for product synchronization.
  */
 
-const { Product, Category, Subcategory } = require('../../models/associations');
+const { Product, Category, Subcategory, CategoryMapping } = require('../../models/associations');
 const { Op } = require('sequelize');
 const slugify = require('slugify');
 const fs = require('fs');
@@ -21,6 +21,47 @@ class PersistenceService {
             throw new Error(`Could not read or parse mapping file for provider: ${providerName}. Error: ${e.message}`);
         }
         throw new Error(`Mapping file not found for provider: ${providerName} at ${mapPath}`);
+    }
+
+    static async _loadMappingFromDb(providerName) {
+        const provider = providerName.toLowerCase();
+        const rows = await CategoryMapping.findAll({
+            where: { provider, targetCategoryId: { [Op.ne]: null } },
+            include: [
+                { model: Category, attributes: ['name'], required: true },
+                { model: Subcategory, attributes: ['name'], required: false },
+            ],
+        });
+        const mapping = {};
+        for (const row of rows) {
+            const targetCategory = row.Category?.name || '';
+            const targetSubcategory = (row.Subcategory && row.targetSubcategoryId) ? row.Subcategory.name : '';
+            mapping[row.providerCategoryKey] = { targetCategory, targetSubcategory };
+        }
+        return mapping;
+    }
+
+    static async _getMapping(providerName) {
+        const fromDb = await this._loadMappingFromDb(providerName);
+        if (Object.keys(fromDb).length > 0) return fromDb;
+        try {
+            return this._loadMappingFile(providerName);
+        } catch {
+            return {};
+        }
+    }
+
+    static async recordSeenProviderCategories(providerName, categoryNames) {
+        if (!categoryNames || categoryNames.length === 0) return;
+        const provider = providerName.toLowerCase();
+        for (const key of categoryNames) {
+            const trimmed = String(key).trim();
+            if (!trimmed) continue;
+            await CategoryMapping.findOrCreate({
+                where: { provider, providerCategoryKey: trimmed },
+                defaults: { targetCategoryId: null, targetSubcategoryId: null },
+            });
+        }
     }
 
     static async _mapTaxonomies(categoryNames, mapping, cache, unmappedLog) {
@@ -93,7 +134,8 @@ class PersistenceService {
             });
         }
 
-        const mapping = this._loadMappingFile(providerName);
+        await this.recordSeenProviderCategories(providerName, categoryNames);
+        const mapping = await this._getMapping(providerName);
         const { categoryIds, subcategoryIds } = await this._mapTaxonomies(categoryNames, mapping, taxonomyCache, unmappedLog);
         
         if (categoryIds.length > 0) await product.setCategories(categoryIds);

@@ -25,6 +25,7 @@ const sitemapRouter = require('./routes/sitemap');
 const adminSyncRoutes = require('./routes/adminSync');
 const adminProductRoutes = require('./routes/adminProducts');
 const pricingRuleRoutes = require('./routes/pricingRules');
+const categoryMappingRoutes = require('./routes/categoryMappings');
 
 const app = express();
 const server = http.createServer(app); // <-- Create an HTTP server from the Express app
@@ -66,6 +67,7 @@ app.use('/api/quotation', quotationRoutes);
 app.use('/api/admin', adminSyncRoutes);
 app.use('/api/admin/products', adminProductRoutes);
 app.use('/api/admin/pricing-rules', pricingRuleRoutes);
+app.use('/api/admin/category-mappings', categoryMappingRoutes);
 app.use('/', sitemapRouter);
 
 // Start the server
