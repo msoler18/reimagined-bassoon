@@ -20,8 +20,8 @@ const productAttributes = [
 ];
 
 const includeTaxonomy = [
-  { model: Category, through: ProductCategory, attributes: ['name', 'slug'] },
-  { model: Subcategory, through: ProductSubcategory, attributes: ['name', 'slug'] },
+  { model: Category, through: ProductCategory, attributes: ['id', 'name', 'slug'] },
+  { model: Subcategory, through: ProductSubcategory, attributes: ['id', 'name', 'slug', 'categoryId'] },
 ];
 
 const applyDecorators = async (product, isAuthenticated) => {
