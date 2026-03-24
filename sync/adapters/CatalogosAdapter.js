@@ -5,6 +5,7 @@
  */
 
 const axios = require('axios');
+const { Op } = require('sequelize');
 const PersistenceService = require('../services/PersistenceService');
 const ImageService = require('../services/ImageService');
 const { Product, Category, Subcategory, ProductCategory, ProductSubcategory } = require('../../models/associations');
@@ -510,51 +511,54 @@ class CatalogosAdapter {
      */
     async updateProductCategories(product, categoryMapping) {
         try {
-            // Find category by name
+            const targetCat = (categoryMapping.targetCategory || '').trim();
+            if (!targetCat) {
+                this.log('updateProductCategories: sin targetCategory', CONFIG.LOGGING.LEVELS.WARN);
+                return false;
+            }
+
             const category = await Category.findOne({
-                where: { name: categoryMapping.targetCategory }
+                where: { name: { [Op.iLike]: targetCat } },
             });
 
             if (!category) {
-                this.log(`Category "${categoryMapping.targetCategory}" not found`, CONFIG.LOGGING.LEVELS.WARN);
+                this.log(`Categoría del sitio no encontrada (iLike): "${categoryMapping.targetCategory}"`, CONFIG.LOGGING.LEVELS.WARN);
                 return false;
             }
 
-            // Find subcategory by name and categoryId
-            const subcategory = await Subcategory.findOne({
-                where: { 
-                    name: categoryMapping.targetSubcategory,
-                    categoryId: category.id 
+            let subcategory = null;
+            const targetSub = (categoryMapping.targetSubcategory || '').trim();
+            if (targetSub) {
+                subcategory = await Subcategory.findOne({
+                    where: {
+                        categoryId: category.id,
+                        name: { [Op.iLike]: targetSub },
+                    },
+                });
+                if (!subcategory) {
+                    this.log(
+                        `Subcategoría "${categoryMapping.targetSubcategory}" no encontrada bajo "${category.name}"; se asigna solo la categoría.`,
+                        CONFIG.LOGGING.LEVELS.WARN
+                    );
                 }
-            });
-
-            if (!subcategory) {
-                this.log(`Subcategory "${categoryMapping.targetSubcategory}" not found`, CONFIG.LOGGING.LEVELS.WARN);
-                return false;
             }
 
-            // Remove existing category associations
-            await ProductCategory.destroy({
-                where: { ProductId: product.id }
-            });
+            await ProductCategory.destroy({ where: { ProductId: product.id } });
+            await ProductSubcategory.destroy({ where: { ProductId: product.id } });
 
-            await ProductSubcategory.destroy({
-                where: { ProductId: product.id }
-            });
-
-            // Add new category associations
             await ProductCategory.create({
                 ProductId: product.id,
-                CategoryId: category.id
+                CategoryId: category.id,
             });
 
-            await ProductSubcategory.create({
-                ProductId: product.id,
-                SubcategoryId: subcategory.id
-            });
+            if (subcategory) {
+                await ProductSubcategory.create({
+                    ProductId: product.id,
+                    SubcategoryId: subcategory.id,
+                });
+            }
 
             return true;
-
         } catch (error) {
             this.log(`Error updating categories: ${error.message}`, CONFIG.LOGGING.LEVELS.ERROR);
             return false;
@@ -611,10 +615,11 @@ class CatalogosAdapter {
                 this.log(`Updated: ${canonicalProduct.reference} - ${canonicalProduct.title}`, CONFIG.LOGGING.LEVELS.INFO);
             } else {
                 const unmappedCategories = new Set();
+                // Clave de mapeo = nombre de categoría que envía Catalogos (API), no el nombre ya traducido
                 const { state } = await PersistenceService.findOrCreateAndUpdateProduct(
                     this.providerName,
                     canonicalProduct,
-                    [categoryMapping.targetCategory, categoryMapping.targetSubcategory],
+                    [categoryName],
                     this.taxonomyCache,
                     unmappedCategories
                 );
@@ -624,7 +629,14 @@ class CatalogosAdapter {
                 } else {
                     this.summary.updated++;
                 }
-                
+
+                if (unmappedCategories.size > 0) {
+                    this.log(
+                        `WARN [${canonicalProduct.reference}] categoría API sin mapeo o taxonomía inexistente: [${[...unmappedCategories].join(', ')}]`,
+                        CONFIG.LOGGING.LEVELS.WARN
+                    );
+                }
+
                 this.log(`Created: ${canonicalProduct.reference} - ${canonicalProduct.title}`, CONFIG.LOGGING.LEVELS.INFO);
             }
 

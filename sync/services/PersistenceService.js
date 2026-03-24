@@ -42,13 +42,15 @@ class PersistenceService {
     }
 
     static async _getMapping(providerName) {
-        const fromDb = await this._loadMappingFromDb(providerName);
-        if (Object.keys(fromDb).length > 0) return fromDb;
+        let fileMap = {};
         try {
-            return this._loadMappingFile(providerName);
+            fileMap = this._loadMappingFile(providerName);
         } catch {
-            return {};
+            /* sin JSON para este proveedor */
         }
+        const fromDb = await this._loadMappingFromDb(providerName);
+        // BD gana sobre JSON para la misma clave; así no se pierden entradas del JSON al tener mapeos en BD
+        return { ...fileMap, ...fromDb };
     }
 
     static async recordSeenProviderCategories(providerName, categoryNames) {

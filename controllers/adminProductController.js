@@ -1,5 +1,6 @@
 const { Product, Category, Subcategory } = require('../models/associations');
 const AdminImageService = require('../sync/services/AdminImageService');
+const sequelize = require('../config/database');
 const { Op } = require('sequelize');
 const slugify = require('slugify');
 
@@ -247,5 +248,27 @@ exports.getFilterOptions = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ message: 'Error fetching filter options', error: error.message });
+  }
+};
+
+/**
+ * Resumen para comprobar si los productos tienen filas en ProductCategories (lo que muestra el admin).
+ */
+exports.getCategoryAudit = async (req, res) => {
+  try {
+    const [[totals]] = await sequelize.query(`
+      SELECT
+        (SELECT COUNT(*)::int FROM "Products") AS "totalProducts",
+        (SELECT COUNT(DISTINCT "ProductId")::int FROM "ProductCategories") AS "productsWithCategory"
+    `);
+    const without = totals.totalProducts - totals.productsWithCategory;
+    res.json({
+      totalProducts: totals.totalProducts,
+      productsWithAtLeastOneCategory: totals.productsWithCategory,
+      productsWithoutCategory: Math.max(0, without),
+      hint: 'Si withoutCategory es alto, ejecuta sync de la bodega tras corregir mapeos; productos viejos no se actualizan solos.',
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Error en auditoría de categorías', error: error.message });
   }
 };

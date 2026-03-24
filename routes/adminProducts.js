@@ -16,6 +16,7 @@ const {
   getTaxonomies,
   searchProducts,
   getFilterOptions,
+  getCategoryAudit,
 } = require('../controllers/adminProductController');
 
 const storage = multer.memoryStorage();
@@ -26,6 +27,7 @@ router.use(adminAuthMiddleware);
 router.get('/search', searchProducts);
 router.get('/filter-options', getFilterOptions);
 router.get('/taxonomies', getTaxonomies);
+router.get('/category-audit', getCategoryAudit);
 
 router.get('/', getAllProducts);
 router.get('/:id', getProductById);
