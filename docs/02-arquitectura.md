@@ -16,9 +16,9 @@ flowchart TB
 
   subgraph sync [Capa de sincronización]
     ORCH[Orchestrator]
-    ADP[Adapters: CDO / Marpico / PromoOpción / Catalogos / Shopify]
+    ADP[Adapters por bodega]
     PS[PersistenceService]
-    IMG[ImageService → S3]
+    IMG[ImageService a S3]
   end
 
   DB[(PostgreSQL)]

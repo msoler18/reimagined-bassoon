@@ -5,26 +5,26 @@
 ```mermaid
 sequenceDiagram
   participant Admin as Panel admin
-  participant API as Express POST /api/admin/sync/:provider
+  participant API as Express sync
   participant Orch as Orchestrator
   participant Ad as Adapter
   participant PS as PersistenceService
   participant DB as PostgreSQL
   participant S3 as S3
-  participant WS as Socket.io
+  participant WS as Socket
 
-  Admin->>API: POST + Bearer admToken
+  Admin->>API: POST con Bearer admToken
   API-->>Admin: 202 Accepted
-  API->>WS: emit log (System)
-  API->>Orch: run(provider, io) async
-  Orch->>Ad: new Adapter(io)
+  API->>WS: emit log sistema
+  API->>Orch: run provider async
+  Orch->>Ad: crear Adapter
   Ad->>Ad: fetch API proveedor
   loop Por producto
-    Ad->>S3: ImageService (opcional)
-    Ad->>PS: findOrCreateAndUpdateProduct(...)
-    PS->>DB: Product + Categories + category_mappings
+    Ad->>S3: ImageService opcional
+    Ad->>PS: findOrCreateAndUpdateProduct
+    PS->>DB: Product y categorias
   end
-  Ad->>WS: emit log (por evento)
+  Ad->>WS: emit log
   Ad->>WS: emit summary
 ```
 
@@ -37,15 +37,15 @@ Puntos clave:
 
 ```mermaid
 flowchart TD
-  A[Adapter obtiene raw del proveedor] --> B[Transform a canónico + categoryNames]
-  B --> C[Imágenes: descarga y subida S3]
-  C --> D[PersistenceService.findOrCreateAndUpdateProduct]
+  A[Adapter obtiene raw del proveedor] --> B[Transform canonico y categoryNames]
+  B --> C[Imagenes descarga y subida S3]
+  C --> D[PersistenceService findOrCreateAndUpdateProduct]
   D --> E[findOrCreate Product por reference]
-  E --> F[Update campos si ya existía]
+  E --> F[Update campos si existia]
   D --> G[recordSeenProviderCategories]
-  G --> H[_getMapping: JSON + BD]
-  H --> I[_mapTaxonomies → categoryIds / subcategoryIds]
-  I --> J[setCategories / setSubcategories]
+  G --> H[getMapping JSON y BD]
+  H --> I[mapTaxonomies a IDs]
+  I --> J[setCategories y setSubcategories]
 ```
 
 ## 3. Mapeo de categorías desde el admin (HTTP)

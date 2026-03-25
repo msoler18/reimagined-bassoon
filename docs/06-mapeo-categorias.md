@@ -114,13 +114,13 @@ flowchart LR
 
   subgraph persist [PersistenceService]
     B[recordSeenProviderCategories]
-    C[_getMapping JSON + BD]
-    D[_mapTaxonomies]
-    E[setCategories / setSubcategories]
+    C[getMapping JSON y BD]
+    D[mapTaxonomies]
+    E[setCategories y setSubcategories]
   end
 
   DB_JSON[(JSON en repo)]
-  DB_PG[(category_mappings + Categories)]
+  DB_PG[(category_mappings y Categories)]
 
   A --> B
   B --> DB_PG
