@@ -9,14 +9,29 @@ API Node.js (Express 5) para el catálogo **Promocionales en Stock**: productos,
 - **PostgreSQL** (local o servicio gestionado)
 - Cuentas/credenciales de bodegas y AWS según las funciones que vayas a usar
 
+## Variables de entorno
+
+En la raíz del backend existe **[`.env.example`](.env.example)** con todas las variables reconocidas por el código, agrupadas y comentadas.
+
+1. Copia el ejemplo a tu entorno local:
+   ```bash
+   cp .env.example .env
+   ```
+2. Edita `.env` con valores reales (secretos, URL de base de datos, tokens de bodegas, AWS, etc.).
+3. En **producción**, `app.js` carga `.env.production` cuando `NODE_ENV=production`. Puedes partir del mismo ejemplo:
+   ```bash
+   cp .env.example .env.production
+   ```
+
+No subas `.env` ni `.env.production` con secretos al repositorio. La referencia detallada por categoría sigue en [docs/04-deployment.md](docs/04-deployment.md).
+
 ## Puesta en marcha rápida
 
 ```bash
 cd backend/en-stock-backend
 npm install
+cp .env.example .env   # y edita .env
 ```
-
-Crea un archivo `.env` en esta carpeta (no está versionado). Consulta [docs/04-deployment.md](docs/04-deployment.md) para la lista de variables.
 
 ```bash
 npm run dev

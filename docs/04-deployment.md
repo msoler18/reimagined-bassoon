@@ -2,10 +2,16 @@
 
 ## Archivos de entorno
 
+- **Plantilla versionada**: [`.env.example`](../.env.example) en la raíz del backend — copia a `.env` o `.env.production` y rellena valores reales.
 - **Desarrollo**: `app.js` carga `./.env` cuando `NODE_ENV` no es `production`.
 - **Producción**: carga `./.env.production`.
 
-Crea estos archivos en la raíz del backend (`en-stock-backend/`). No los subas al repositorio.
+```bash
+cp .env.example .env
+# edita .env
+```
+
+No subas `.env` ni `.env.production` con secretos al repositorio.
 
 ## Base de datos
 

@@ -2,6 +2,8 @@
 
 Documentación en español para desarrolladores que continúen el proyecto **En Stock** (backend).
 
+**Variables de entorno**: plantilla en [`.env.example`](../.env.example); instrucciones en el [README principal](../README.md) y en [04-deployment.md](04-deployment.md).
+
 | Documento | Contenido |
 |-----------|-----------|
 | [01-responsabilidades.md](01-responsabilidades.md) | Qué hace el backend y qué no hace |
